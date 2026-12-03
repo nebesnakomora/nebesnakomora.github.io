@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Каса · Небесна Комора</title>
+<meta name="theme-color" content="#0e1110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Каса НК">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><mask id="door" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/>
+  <rect x="41.5" y="57.5" width="17" height="18" fill="#000"/><circle cx="50" cy="57.5" r="8.5" fill="#000"/></mask><symbol id="nklogo" viewBox="0 0 100 100">
+  <g fill="var(--accent)" mask="url(#door)"><circle cx="30" cy="56.5" r="17"/><circle cx="50" cy="42" r="24"/><circle cx="71" cy="57.5" r="16"/>
+  <rect x="13" y="53" width="74" height="21.5" rx="10.5"/></g></symbol></defs></svg>
+
+<div id="login" class="hidden">
+  <form class="box" id="login-form">
+    <div class="logo"><svg><use href="#nklogo"/></svg></div>
+    <h1>Небесна Комора</h1>
+    <div class="day" id="login-day"></div>
+    <input id="login-pw" type="password" placeholder="Пароль працівника" autocomplete="current-password">
+    <div id="login-err" class="danger" style="min-height:20px;font-size:13px;margin:8px 0"></div>
+    <button class="btn pri full" style="padding:14px">Увійти</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo"><svg><use href="#nklogo"/></svg></div>
+    <div class="grow"><h1>Небесна Комора</h1><div class="sync"><span class="dot" id="hdr-dot"></span><span id="hdr-st">…</span></div></div>
+    <div class="bal"><small>У КАСІ</small><b id="hdr-bal">—</b></div>
+  </header>
+  <main>
+    <section class="screen on" id="scr-pos">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="pos-q" type="search" placeholder="Пошук або штрихкод" autocomplete="off"></div>
+      <div class="chips" id="pos-chips"></div>
+      <div id="pos-body"></div>
+    </section>
+    <section class="screen" id="scr-items">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="it-q" type="search" placeholder="Пошук товару або штрихкод" autocomplete="off"></div>
+      <div class="acts" style="display:flex;gap:8px;margin-top:10px"><button class="btn pri grow" id="it-recv">Прихід</button><button class="btn grow" id="it-new">+ Новий</button><button class="btn" id="it-more">Ще…</button></div>
+      <div class="chips" id="it-chips"></div>
+      <div id="it-list"></div>
+    </section>
+    <section class="screen" id="scr-debts"><div id="debts-body"></div></section>
+    <section class="screen" id="scr-more"><div id="more-body"></div></section>
+  </main>
+  <button id="cartbar" class="hide"></button>
+  <nav class="tabs">
+    <button data-t="pos" class="on" id="nav-pos"></button>
+    <button data-t="items" id="nav-items"></button>
+    <button data-t="debts" id="nav-debts"></button>
+    <button data-t="more" id="nav-more"></button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

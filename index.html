@@ -59,9 +59,14 @@ h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing
 .day:first-child{margin-top:10px}
 .day b{width:88px;flex:none;font-weight:600}
 .day.today b{color:var(--accent)}
-.day .d{flex:1;display:flex;flex-wrap:wrap;column-gap:12px;row-gap:2px;align-items:baseline}
-.day .t{color:var(--muted);min-width:84px}
-.day .n{flex:1;min-width:110px}
+.day .d{flex:1;display:flex;flex-direction:column;gap:3px}
+.day .t{color:var(--muted)}
+.day .pp{display:flex;flex-wrap:wrap;column-gap:10px;align-items:baseline}
+.people{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.person{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.person .who{font-weight:700;font-size:17px}
+.person .call{min-width:210px;justify-content:center}
+.duty .lab .time{color:var(--accent);text-transform:none;letter-spacing:0;font-size:13px}
 .day a{color:var(--accent);text-decoration:none;white-space:nowrap}
 .day.closed{color:var(--muted)}
 .note{color:var(--muted);font-size:13px;padding-top:10px}
@@ -209,6 +214,17 @@ let menu = null, prices = {}, query = "", sections = [], fromCache = false, last
 const imgs = {};                       // id -> {ver, url}
 
 /* ---------- хто відчиняє ---------- */
+function people(d){
+  if(!d) return [];
+  if(Array.isArray(d.people)) return d.people.filter(x=>x&&(x.name||x.phone)).slice(0,2);
+  const ns=String(d.name||"").split("/").map(x=>x.trim()), ps=String(d.phone||"").split("/").map(x=>x.trim()), out=[];
+  for(let k=0;k<Math.max(ns.length,ps.length);k++){ const n=ns[k]||"", p=ps[k]||""; if(n||p) out.push({name:n,phone:p}); }
+  return out.slice(0,2);
+}
+const PHONE_ICON = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>`;
+function personRow(x){
+  return `<div class="person"><div class="who">${esc(x.name||"Черговий")}</div>${x.phone?`<a class="call" href="${telHref(x.phone)}" data-phone="${esc(x.phone)}">${PHONE_ICON}${esc(x.phone)}</a>`:""}</div>`;
+}
 function renderDuty(){
   const el=$("#duty"), duty=(menu.duty||[]).filter(d=>d&&Number.isInteger(d.day));
   if(!duty.length && !menu.note){ el.hidden=true; return; }
@@ -217,29 +233,30 @@ function renderDuty(){
   const now=new Date(), today=(now.getDay()+6)%7;
   let head;
   const d=by[today];
-  const phoneBtn = p => p ? `<a class="call" href="${telHref(p)}" data-phone="${esc(p)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>${esc(p)}</a>` : "";
   if(d){
-    head=`<div class="lab">Сьогодні · ${DAYS[today].toLowerCase()}</div>
-      <div class="main"><div class="grow"><div class="who">${esc(d.name||"Відчинено")}</div>${d.time?`<div class="time">${esc(d.time)}</div>`:""}</div>${phoneBtn(d.phone)}</div>`;
+    const pp=people(d);
+    head=`<div class="lab">Сьогодні · ${DAYS[today].toLowerCase()}${d.time?` · <span class="time">${esc(d.time)}</span>`:""}</div>
+      <div class="people">${pp.length? pp.map(personRow).join("") : `<div class="person"><div class="who">Відчинено</div></div>`}</div>`;
   } else if(duty.length){
     let k=1; while(k<8 && !by[(today+k)%7]) k++;
     const nx=by[(today+k)%7];
-    head=`<div class="lab">Сьогодні НК зачинена</div>
-      <div class="main"><div class="grow"><div class="who">${k===1?"Завтра":DAYS[(today+k)%7]}${nx.time?" · "+esc(nx.time):""}</div>
-      <div class="time" style="color:var(--muted)">${esc(nx.name||"")}</div></div>${phoneBtn(nx.phone)}</div>`;
+    head=`<div class="lab">Сьогодні НК зачинена · наступного разу ${k===1?"завтра":DAYS[(today+k)%7].toLowerCase()}${nx.time?` · <span class="time">${esc(nx.time)}</span>`:""}</div>
+      <div class="people">${people(nx).map(personRow).join("")}</div>`;
   } else head=`<div class="note" style="padding:0">${esc(menu.note)}</div>`;
   let week="";
   if(duty.length){
     week=DAYS.map((n,i)=>{ const x=by[i];
-      return x ? `<div class="day${i===today?" today":""}"><b>${n}</b><div class="d"><span class="t">${esc(x.time||"")}</span><span class="n">${esc(x.name||"")}</span>${x.phone?`<a href="${telHref(x.phone)}" data-phone="${esc(x.phone)}">${esc(x.phone)}</a>`:""}</div></div>`
-               : `<div class="day closed${i===today?" today":""}"><b>${n}</b><span class="n">зачинено</span></div>`;}).join("");
+      if(!x) return `<div class="day closed${i===today?" today":""}"><b>${n}</b><div class="d"><span class="n">зачинено</span></div></div>`;
+      const pp=people(x);
+      return `<div class="day${i===today?" today":""}"><b>${n}</b><div class="d"><span class="t">${esc(x.time||"")}</span>${
+        pp.map(p=>`<div class="pp"><span class="n">${esc(p.name||"")}</span>${p.phone?`<a href="${telHref(p.phone)}" data-phone="${esc(p.phone)}">${esc(p.phone)}</a>`:""}</div>`).join("")}</div></div>`;}).join("");
     const open=$("#week")&&$("#week").classList.contains("open");
     week=`<button class="week-btn${open?" open":""}" id="weekBtn"><span>Графік на тиждень</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="week${open?" open":""}" id="week"><div>${week}${menu.note?`<div class="note">${esc(menu.note)}</div>`:""}</div></div>`;
   }
   el.innerHTML=head+week;
   const b=$("#weekBtn"); if(b) b.onclick=()=>{ b.classList.toggle("open"); $("#week").classList.toggle("open"); };
-  // у Телеграмі tel: інколи не відкривається — тоді копіюємо номер
+  // у Телеграмі tel: інколи не відкривається — тоді ще й копіюємо номер
   el.querySelectorAll("a[href^='tel:']").forEach(a=>a.addEventListener("click",()=>{
     if(tg && navigator.clipboard){ navigator.clipboard.writeText(a.dataset.phone||a.textContent).then(()=>toast("Номер скопійовано"),()=>{}); }
   }));

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Небесна Комора — меню</title>
+<meta name="description" content="Що зараз є в Небесній Коморі і за скільки">
+<meta name="theme-color" content="#0e1110">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0e1110;--card:#1b211f;--hi:#222a27;--line:#2a332f;--text:#ecefed;--muted:#8f9a95;
+  --accent:#3ecf8e;--primary:#3ecf8e;--onprimary:#06140d;--glow:#16231d;
+  --r:18px;--pad:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:500 15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+  background:radial-gradient(120% 60% at 50% -10%,var(--glow) 0%,var(--bg) 60%) fixed,var(--bg);
+  padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 var(--pad)}
+
+/* шапка */
+header{padding:calc(22px + env(safe-area-inset-top)) 0 6px;display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,var(--hi),var(--card));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+  box-shadow:0 10px 30px -12px color-mix(in srgb,var(--accent) 45%,transparent)}
+.logo svg{width:36px;height:36px;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.live{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 2.4s infinite}
+.live.off{background:#f0b35a;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* хто відчиняє */
+.duty{margin:16px 0 4px;background:linear-gradient(160deg,var(--hi),var(--card));border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden}
+.duty:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
+.duty .lab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.duty .main{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+.duty .who{font-weight:700;font-size:17px}
+.duty .time{color:var(--accent);font-weight:700}
+.duty .grow{flex:1;min-width:160px}
+.call{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--primary);color:var(--onprimary);
+  font-weight:700;font-size:14px;padding:10px 14px;border-radius:12px;border:0;cursor:pointer}
+.call svg{width:16px;height:16px}
+.week-btn{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:10px 0 0;cursor:pointer;display:flex;align-items:center;gap:6px}
+.week-btn svg{width:14px;height:14px;transition:transform .25s}
+.week-btn.open svg{transform:rotate(180deg)}
+.week{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.week.open{grid-template-rows:1fr}
+.week>div{overflow:hidden}
+.day{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.day:first-child{margin-top:10px}
+.day b{width:88px;flex:none;font-weight:600}
+.day.today b{color:var(--accent)}
+.day .d{flex:1;display:flex;flex-wrap:wrap;column-gap:12px;row-gap:2px;align-items:baseline}
+.day .t{color:var(--muted);min-width:84px}
+.day .n{flex:1;min-width:110px}
+.day a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.day.closed{color:var(--muted)}
+.note{color:var(--muted);font-size:13px;padding-top:10px}
+
+/* пошук + категорії */
+.bar{position:sticky;top:0;z-index:5;padding:12px 0 10px;margin:0 calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;height:46px}
+.search:focus-within{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;min-width:0}
+.search input::placeholder{color:var(--muted)}
+.search input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+.clear{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;display:none;padding:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 13px Inter,sans-serif;
+  padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip.on{background:var(--accent);color:var(--onprimary);border-color:var(--accent)}
+
+/* товари */
+section{padding-top:18px;scroll-margin-top:124px}
+h2{font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
+h2 small{font:500 13px Inter,sans-serif;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:860px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:linear-gradient(170deg,var(--hi),var(--card) 70%);border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;display:flex;flex-direction:column;animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.pic{aspect-ratio:1/0.86;position:relative;display:grid;place-items:center;
+  background:radial-gradient(70% 60% at 50% 45%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%)}
+.pic img{max-width:84%;max-height:84%;object-fit:contain;opacity:0;transition:opacity .4s}
+.pic img.in{opacity:1}
+.pic.cut img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.pic.photo{background:#fff;margin:6px 6px 0;border-radius:calc(var(--r) - 6px)}
+.pic.photo img{max-width:88%;max-height:88%}
+.pic .mono{font:700 40px "Cormorant Garamond",serif;color:color-mix(in srgb,var(--accent) 70%,var(--text));opacity:.55}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.name{font-weight:600;font-size:14px;line-height:1.3;flex:1}
+.price{align-self:flex-start;background:var(--primary);color:var(--onprimary);font-weight:800;font-size:15px;
+  padding:5px 11px;border-radius:10px;transition:transform .3s}
+.price.bump{animation:bump .9s}
+@keyframes bump{30%{transform:scale(1.15);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 35%,transparent)}}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}
+.skel .pic,.skel .name,.skel .price{background:var(--hi);color:transparent;border-radius:8px}
+.skel{animation:sk 1.2s ease-in-out infinite alternate}
+@keyframes sk{to{opacity:.5}}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;
+  background:var(--hi);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;transition:.3s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+main,header,.duty{position:relative;z-index:2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="door"><rect width="100" height="100" fill="#fff"/>
+      <rect x="41.5" y="57.5" width="17" height="18" fill="#000"/><circle cx="50" cy="57.5" r="8.5" fill="#000"/></mask></defs>
+      <g fill="var(--accent)" mask="url(#door)"><circle cx="30" cy="56.5" r="17"/><circle cx="50" cy="42" r="24"/><circle cx="71" cy="57.5" r="16"/>
+      <rect x="13" y="53" width="74" height="21.5" rx="10.5"/></g><circle cx="55" cy="66.5" r="1.6" fill="var(--accent)"/></svg></div>
+    <div>
+      <h1>Небесна Комора</h1>
+      <div class="sub"><span class="live" id="live"></span><span id="status">завантажую меню…</span></div>
+    </div>
+  </header>
+
+  <div class="duty" id="duty" hidden></div>
+
+  <main>
+    <div class="bar">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Пошук товару" autocomplete="off" enterkeyhint="search">
+        <button class="clear" id="clear" aria-label="Очистити">×</button></label>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="list"></div>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
+const REFRESH_MS = 30000;
+const DAYS = ["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
+
+/* ---------- святкові кольори (як у касі) ---------- */
+const THEMES = {
+  green:       {bg:"#0e1110",card:"#1b211f",hi:"#222a27",line:"#2a332f",text:"#ecefed",muted:"#8f9a95",accent:"#3ecf8e",primary:"#3ecf8e",onprimary:"#06140d",glow:"#16231d"},
+  christmas:   {bg:"#08130f",card:"#152620",hi:"#1a2e25",line:"#243c31",text:"#f8f4ea",muted:"#a7b6ad",accent:"#d8b56a",primary:"#a8323e",onprimary:"#ffffff",glow:"#123326",snow:true},
+  nicholas:    {bg:"#0a0f1e",card:"#17223d",hi:"#1d2a4a",line:"#283860",text:"#f2f5fc",muted:"#9aa7c4",accent:"#e9c46a",primary:"#2f63c8",onprimary:"#ffffff",glow:"#14214a",snow:true},
+  easter:      {bg:"#120f0d",card:"#231d19",hi:"#2b241f",line:"#3a302a",text:"#faf4ea",muted:"#b5a89b",accent:"#dcae45",primary:"#b8483a",onprimary:"#ffffff",glow:"#2a1d14"},
+  trinity:     {bg:"#0c120b",card:"#182317",hi:"#1e2b1c",line:"#2a3a27",text:"#f3f7ee",muted:"#a2b29b",accent:"#9ad66f",primary:"#3f9a4a",onprimary:"#ffffff",glow:"#16301a"},
+  independence:{bg:"#0a1120",card:"#16223b",hi:"#1c2a48",line:"#27375c",text:"#f3f6fc",muted:"#9ca9c4",accent:"#ffd34d",primary:"#2f63c8",onprimary:"#ffffff",glow:"#152a52"}
+};
+function easterDate(y){
+  const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
+  const m=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;
+  const t=new Date(y,m-1,day); t.setDate(t.getDate()+13); return t;
+}
+function festive(t){
+  const y=t.getFullYear(), D=(m,d)=>new Date(y,m-1,d), day=new Date(y,t.getMonth(),t.getDate());
+  if(day>=D(11,30)&&day<=D(12,7)) return "nicholas";
+  if(day>=D(12,8)||day<=D(1,7)) return "christmas";
+  const ea=easterDate(y), diff=(day-ea)/864e5;
+  if(diff>=-7&&diff<=7) return "easter";
+  if(diff>=47&&diff<=50) return "trinity";
+  if(day>=D(8,20)&&day<=D(8,25)) return "independence";
+  return "green";
+}
+const theme = THEMES[festive(new Date())];
+for(const [k,v] of Object.entries(theme)) if(typeof v==="string") document.documentElement.style.setProperty("--"+k,v);
+document.querySelector('meta[name=theme-color]').content = theme.bg;
+
+/* ---------- Телеграм ---------- */
+const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData !== undefined ? Telegram.WebApp : null;
+if(tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor(theme.bg); tg.setBackgroundColor(theme.bg); }catch(e){} }
+
+/* ---------- дрібниці ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => { v=Number(v); return (Number.isInteger(v)? String(v) : v.toFixed(2).replace(".",",")) + " ₴"; };
+const hm = d => d.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});
+const norm = s => String(s).toLowerCase().replace(/[’'ʼ`]/g,"'").replace(/ё/g,"е");
+const telHref = p => "tel:" + String(p).replace(/[^\d+]/g,"");
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); }
+function store(k,v){ try{ v===undefined ? null : localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+
+async function rpc(fn, body){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:"POST",
+    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body||{}), cache:"no-store"});
+  if(!r.ok) throw new Error(r.status+" "+(await r.text()).slice(0,200));
+  return r.json();
+}
+
+/* ---------- стан ---------- */
+let menu = null, prices = {}, query = "", sections = [], fromCache = false, lastOk = null, firstRender = true;
+const imgs = {};                       // id -> {ver, url}
+
+/* ---------- хто відчиняє ---------- */
+function renderDuty(){
+  const el=$("#duty"), duty=(menu.duty||[]).filter(d=>d&&Number.isInteger(d.day));
+  if(!duty.length && !menu.note){ el.hidden=true; return; }
+  el.hidden=false;
+  const by={}; duty.forEach(d=>by[d.day]=d);
+  const now=new Date(), today=(now.getDay()+6)%7;
+  let head;
+  const d=by[today];
+  const phoneBtn = p => p ? `<a class="call" href="${telHref(p)}" data-phone="${esc(p)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>${esc(p)}</a>` : "";
+  if(d){
+    head=`<div class="lab">Сьогодні · ${DAYS[today].toLowerCase()}</div>
+      <div class="main"><div class="grow"><div class="who">${esc(d.name||"Відчинено")}</div>${d.time?`<div class="time">${esc(d.time)}</div>`:""}</div>${phoneBtn(d.phone)}</div>`;
+  } else if(duty.length){
+    let k=1; while(k<8 && !by[(today+k)%7]) k++;
+    const nx=by[(today+k)%7];
+    head=`<div class="lab">Сьогодні НК зачинена</div>
+      <div class="main"><div class="grow"><div class="who">${k===1?"Завтра":DAYS[(today+k)%7]}${nx.time?" · "+esc(nx.time):""}</div>
+      <div class="time" style="color:var(--muted)">${esc(nx.name||"")}</div></div>${phoneBtn(nx.phone)}</div>`;
+  } else head=`<div class="note" style="padding:0">${esc(menu.note)}</div>`;
+  let week="";
+  if(duty.length){
+    week=DAYS.map((n,i)=>{ const x=by[i];
+      return x ? `<div class="day${i===today?" today":""}"><b>${n}</b><div class="d"><span class="t">${esc(x.time||"")}</span><span class="n">${esc(x.name||"")}</span>${x.phone?`<a href="${telHref(x.phone)}" data-phone="${esc(x.phone)}">${esc(x.phone)}</a>`:""}</div></div>`
+               : `<div class="day closed${i===today?" today":""}"><b>${n}</b><span class="n">зачинено</span></div>`;}).join("");
+    const open=$("#week")&&$("#week").classList.contains("open");
+    week=`<button class="week-btn${open?" open":""}" id="weekBtn"><span>Графік на тиждень</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="week${open?" open":""}" id="week"><div>${week}${menu.note?`<div class="note">${esc(menu.note)}</div>`:""}</div></div>`;
+  }
+  el.innerHTML=head+week;
+  const b=$("#weekBtn"); if(b) b.onclick=()=>{ b.classList.toggle("open"); $("#week").classList.toggle("open"); };
+  // у Телеграмі tel: інколи не відкривається — тоді копіюємо номер
+  el.querySelectorAll("a[href^='tel:']").forEach(a=>a.addEventListener("click",()=>{
+    if(tg && navigator.clipboard){ navigator.clipboard.writeText(a.dataset.phone||a.textContent).then(()=>toast("Номер скопійовано"),()=>{}); }
+  }));
+}
+
+/* ---------- список ---------- */
+function groups(){
+  const q=norm(query.trim()), order=[...(menu.categories||[])], map=new Map();
+  for(const it of menu.items){
+    if(q && !norm(it.name).includes(q) && !norm(it.category||"").includes(q)) continue;
+    const c = it.category && order.includes(it.category) ? it.category : (it.category || "Інше");
+    if(!map.has(c)) map.set(c,[]);
+    map.get(c).push(it);
+  }
+  const names=[...order.filter(c=>map.has(c)), ...[...map.keys()].filter(c=>!order.includes(c))];
+  return names.map(n=>({name:n,items:map.get(n)}));
+}
+function slug(s,i){ return "c"+i; }
+function cardHTML(it, delay){
+  const im=imgs[it.id];
+  const kind = it.img ? (it.cut?"cut":"photo") : "none";
+  const inner = it.img
+    ? `<img alt="" data-id="${it.id}" ${im&&im.ver===it.img?`src="${im.url}" class="in"`:""}>`
+    : `<span class="mono">${esc(it.name.trim().charAt(0).toUpperCase())}</span>`;
+  return `<div class="card" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}</div>
+    <div class="info"><div class="name">${esc(it.name)}</div><div class="price" data-id="${it.id}">${money(it.price)}</div></div></div>`;
+}
+function render(changed){
+  const gs=groups(), list=$("#list");
+  if(!gs.length){
+    list.innerHTML = `<div class="empty">${query? "Нічого не знайшлося за «"+esc(query)+"»" : "Зараз у меню порожньо"}</div>`;
+    $("#chips").innerHTML=""; sections=[]; return;
+  }
+  let n=0;
+  list.innerHTML = gs.map((g,i)=>`<section id="${slug(g.name,i)}"><h2>${esc(g.name)} <small>${g.items.length}</small></h2>
+    <div class="grid">${g.items.map(it=>cardHTML(it, firstRender? Math.min(n++,14)*35 : 0)).join("")}</div></section>`).join("");
+  if(!firstRender) list.querySelectorAll(".card").forEach(c=>c.style.animation="none");
+  firstRender=false;
+  $("#chips").innerHTML = gs.map((g,i)=>`<button class="chip" data-t="${slug(g.name,i)}">${esc(g.name)}</button>`).join("");
+  $("#chips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    const s=document.getElementById(c.dataset.t); if(s) window.scrollTo({top:s.getBoundingClientRect().top+scrollY-118,behavior:"smooth"});
+  });
+  sections=[...list.querySelectorAll("section")];
+  spy();
+  (changed||[]).forEach(id=>{ const p=list.querySelector(`.price[data-id="${id}"]`); if(p){ p.classList.add("bump"); } });
+  loadImages();
+}
+function spy(){
+  if(!sections.length) return;
+  let cur=sections[0];
+  for(const s of sections) if(s.getBoundingClientRect().top < 140) cur=s;
+  document.querySelectorAll(".chip").forEach(c=>{
+    const on=c.dataset.t===cur.id;
+    if(on && !c.classList.contains("on")) c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+    c.classList.toggle("on",on);
+  });
+}
+addEventListener("scroll",()=>{ cancelAnimationFrame(spy.r); spy.r=requestAnimationFrame(spy); },{passive:true});
+
+/* ---------- фото: пачками, з кешем у браузері ---------- */
+let imgBusy=false;
+async function cacheGet(id,ver){
+  try{ const c=await caches.open("nk-menu"); const r=await c.match(`/img/${id}/${ver}`); return r? await r.blob():null; }catch(e){ return null; }
+}
+async function cachePut(id,ver,blob){
+  try{ const c=await caches.open("nk-menu"); await c.put(`/img/${id}/${ver}`, new Response(blob)); }catch(e){}
+}
+function b64blob(b){ const s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return new Blob([a],{type:"image/webp"}); }
+function setImg(id,ver,blob){
+  if(imgs[id]) URL.revokeObjectURL(imgs[id].url);
+  imgs[id]={ver,url:URL.createObjectURL(blob)};
+  document.querySelectorAll(`img[data-id="${id}"]`).forEach(el=>{ el.onload=()=>el.classList.add("in"); el.src=imgs[id].url; });
+}
+async function loadImages(){
+  if(imgBusy) return; imgBusy=true;
+  try{
+    const need=menu.items.filter(it=>it.img && (!imgs[it.id] || imgs[it.id].ver!==it.img));
+    const miss=[];
+    for(const it of need){ const b=await cacheGet(it.id,it.img); b? setImg(it.id,it.img,b) : miss.push(it); }
+    for(let i=0;i<miss.length;i+=40){
+      const part=miss.slice(i,i+40), got=await rpc("nk_public_images",{p_ids:part.map(x=>x.id)});
+      for(const it of part){ const b=got[it.id]; if(!b) continue; const blob=b64blob(b); setImg(it.id,it.img,blob); cachePut(it.id,it.img,blob); }
+    }
+  }catch(e){ console.warn("фото:",e); }
+  imgBusy=false;
+}
+
+/* ---------- оновлення ---------- */
+function setStatus(){
+  const live=$("#live"), st=$("#status");
+  if(fromCache){ live.classList.add("off"); st.textContent = "немає зв'язку · меню станом на " + (lastOk? hm(lastOk) : "раніше"); }
+  else { live.classList.remove("off"); st.textContent = "ціни актуальні · оновлено о " + hm(lastOk||new Date()); }
+  const n=menu? menu.items.length:0;
+  $("#foot").textContent = n? `У наявності ${n} ${n%10===1&&n%100!==11?"товар":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"товари":"товарів")} · меню оновлюється саме` : "";
+}
+async function refresh(){
+  try{
+    const m=await rpc("nk_public_menu");
+    const changed=[];
+    if(menu) for(const it of m.items) if(prices[it.id]!==undefined && prices[it.id]!==Number(it.price)) changed.push(it.id);
+    const same = menu && JSON.stringify(menu.items)===JSON.stringify(m.items) && JSON.stringify(menu.duty)===JSON.stringify(m.duty) && menu.note===m.note;
+    menu=m; fromCache=false; lastOk=new Date();
+    prices={}; m.items.forEach(it=>prices[it.id]=Number(it.price));
+    store("nk_menu",{menu:m,at:lastOk.toISOString()});
+    if(!same){ renderDuty(); render(changed); }
+  }catch(e){
+    console.warn("меню:",e);
+    if(!menu){
+      const c=load("nk_menu");
+      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; renderDuty(); render(); }
+      else $("#list").innerHTML=`<div class="empty">Не вдалося завантажити меню. Перевірте інтернет — спробую ще раз за кілька секунд.</div>`;
+    } else fromCache=true;
+  }
+  setStatus();
+}
+
+/* ---------- пошук ---------- */
+let qt;
+$("#q").addEventListener("input",e=>{ query=e.target.value; $("#clear").style.display=query?"block":"none";
+  clearTimeout(qt); qt=setTimeout(()=>{ if(menu){ render(); const t=$("main").offsetTop; if(scrollY>t) window.scrollTo({top:t}); } },120); });
+$("#clear").onclick=e=>{ e.preventDefault(); $("#q").value=""; query=""; $("#clear").style.display="none"; if(menu) render(); };
+$("#q").addEventListener("keydown",e=>{ if(e.key==="Enter") e.target.blur(); });
+
+/* ---------- скелет поки вантажиться ---------- */
+$("#list").innerHTML=`<section><div class="grid">${Array.from({length:6},()=>`<div class="card skel"><div class="pic"></div><div class="info"><div class="name">&nbsp;</div><div class="price">00 ₴</div></div></div>`).join("")}</div></section>`;
+
+refresh();
+setInterval(()=>{ if(!document.hidden) refresh(); }, REFRESH_MS);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
+setInterval(setStatus, 60000);
+
+/* ---------- сніг (Миколая, Різдво) ---------- */
+(function(){
+  const cv=$("#snow");
+  if(!theme.snow || matchMedia("(prefers-reduced-motion: reduce)").matches){ cv.remove(); return; }
+  const ctx=cv.getContext("2d"); let W,H,fl=[];
+  const dpr=Math.min(devicePixelRatio||1,2);
+  function size(){ W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+"px"; cv.style.height=H+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener("resize",size);
+  const N=Math.round(Math.min(70, W*H/14000));
+  for(let i=0;i<N;i++) fl.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,w:Math.random()*6.28,o:.25+Math.random()*.55});
+  (function tick(){
+    if(!document.hidden){
+      ctx.clearRect(0,0,W,H);
+      for(const f of fl){
+        f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.35;
+        if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; }
+        ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fillStyle=`rgba(255,255,255,${f.o})`; ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>

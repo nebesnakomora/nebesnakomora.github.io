@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:#0e1110;--card:#1b211f;--hi:#222a27;--line:#2a332f;--text:#ecefed;--muted:#8f9a95;
-  --accent:#3ecf8e;--primary:#3ecf8e;--onprimary:#06140d;--glow:#16231d;
+  --accent:#3ecf8e;--onaccent:#06140d;--primary:#3ecf8e;--onprimary:#06140d;--glow:#14281f;
   --r:18px;--pad:16px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -85,7 +85,7 @@ h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);font:600 13px Inter,sans-serif;
   padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.chip.on{background:var(--accent);color:var(--onprimary);border-color:var(--accent)}
+.chip.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
 
 /* товари */
 section{padding-top:18px;scroll-margin-top:124px}
@@ -102,7 +102,8 @@ h2 small{font:500 13px Inter,sans-serif;color:var(--muted)}
 .pic img{max-width:84%;max-height:84%;object-fit:contain;opacity:0;transition:opacity .4s}
 .pic img.in{opacity:1}
 .pic.cut img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
-.pic.photo{background:#fff;margin:6px 6px 0;border-radius:calc(var(--r) - 6px)}
+.pic.photo{background:#fff;margin:6px 6px 0;border-radius:calc(var(--r) - 6px);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.pic.photo img{max-width:100%!important;max-height:100%!important}
 .pic.photo img{max-width:88%;max-height:88%}
 .pic .mono{font:700 40px "Cormorant Garamond",serif;color:color-mix(in srgb,var(--accent) 70%,var(--text));opacity:.55}
 .info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -161,12 +162,17 @@ const DAYS = ["Понеділок","Вівторок","Середа","Четве
 
 /* ---------- святкові кольори (як у касі) ---------- */
 const THEMES = {
-  green:       {bg:"#0e1110",card:"#1b211f",hi:"#222a27",line:"#2a332f",text:"#ecefed",muted:"#8f9a95",accent:"#3ecf8e",primary:"#3ecf8e",onprimary:"#06140d",glow:"#16231d"},
-  christmas:   {bg:"#08130f",card:"#152620",hi:"#1a2e25",line:"#243c31",text:"#f8f4ea",muted:"#a7b6ad",accent:"#d8b56a",primary:"#a8323e",onprimary:"#ffffff",glow:"#123326",snow:true},
-  nicholas:    {bg:"#0a0f1e",card:"#17223d",hi:"#1d2a4a",line:"#283860",text:"#f2f5fc",muted:"#9aa7c4",accent:"#e9c46a",primary:"#2f63c8",onprimary:"#ffffff",glow:"#14214a",snow:true},
-  easter:      {bg:"#120f0d",card:"#231d19",hi:"#2b241f",line:"#3a302a",text:"#faf4ea",muted:"#b5a89b",accent:"#dcae45",primary:"#b8483a",onprimary:"#ffffff",glow:"#2a1d14"},
-  trinity:     {bg:"#0c120b",card:"#182317",hi:"#1e2b1c",line:"#2a3a27",text:"#f3f7ee",muted:"#a2b29b",accent:"#9ad66f",primary:"#3f9a4a",onprimary:"#ffffff",glow:"#16301a"},
-  independence:{bg:"#0a1120",card:"#16223b",hi:"#1c2a48",line:"#27375c",text:"#f3f6fc",muted:"#9ca9c4",accent:"#ffd34d",primary:"#2f63c8",onprimary:"#ffffff",glow:"#152a52"}
+  green:       {bg:"#0e1110",card:"#1b211f",hi:"#222a27",line:"#2a332f",text:"#ecefed",muted:"#8f9a95",accent:"#3ecf8e",onaccent:"#06140d",primary:"#3ecf8e",onprimary:"#06140d",glow:"#14281f"},
+  graphite:    {bg:"#0d0d0f",card:"#1c1c20",hi:"#232327",line:"#2e2e33",text:"#f5f3ef",muted:"#a19d96",accent:"#d6b26e",onaccent:"#1c1404",primary:"#d6b26e",onprimary:"#1c1404",glow:"#25211a"},
+  navy:        {bg:"#0a0e1a",card:"#172036",hi:"#1c2640",line:"#26324f",text:"#f1f5fc",muted:"#98a6c2",accent:"#8fb8ff",onaccent:"#071326",primary:"#8fb8ff",onprimary:"#071326",glow:"#1a2235"},
+  bordo:       {bg:"#120a0d",card:"#24161c",hi:"#2c1b22",line:"#3a242d",text:"#f7f0ec",muted:"#b4a0a4",accent:"#d9b26f",onaccent:"#1d1204",primary:"#d9b26f",onprimary:"#1d1204",glow:"#2a1e19"},
+  warm:        {bg:"#14100c",card:"#261e18",hi:"#2e251d",line:"#3d3127",text:"#f8f0e6",muted:"#b7a594",accent:"#e4a85e",onaccent:"#261402",primary:"#e4a85e",onprimary:"#261402",glow:"#2d2216"},
+  light:       {bg:"#f5f0e6",card:"#ffffff",hi:"#f3ece0",line:"#e2d9c6",text:"#1e1a15",muted:"#7b7264",accent:"#a8823a",onaccent:"#ffffff",primary:"#1e1a15",onprimary:"#fffaf1",glow:"#fffdf7"},
+  christmas:   {bg:"#08130f",card:"#152620",hi:"#1a2e25",line:"#243c31",text:"#f8f4ea",muted:"#a7b6ad",accent:"#d8b56a",onaccent:"#1d1505",primary:"#a8323e",onprimary:"#ffffff",glow:"#123326",snow:true},
+  nicholas:    {bg:"#0a0f1e",card:"#17223d",hi:"#1d2a4a",line:"#283860",text:"#f2f5fc",muted:"#9aa7c4",accent:"#e9c46a",onaccent:"#1d1503",primary:"#2f63c8",onprimary:"#ffffff",glow:"#14214a",snow:true},
+  easter:      {bg:"#120f0d",card:"#231d19",hi:"#2b241f",line:"#3a302a",text:"#faf4ea",muted:"#b5a89b",accent:"#dcae45",onaccent:"#221702",primary:"#b8483a",onprimary:"#ffffff",glow:"#2a1d14"},
+  trinity:     {bg:"#0c120b",card:"#182317",hi:"#1e2b1c",line:"#2a3a27",text:"#f3f7ee",muted:"#a2b29b",accent:"#9ad66f",onaccent:"#0d1a06",primary:"#3f9a4a",onprimary:"#ffffff",glow:"#16301a"},
+  independence:{bg:"#0a1120",card:"#16223b",hi:"#1c2a48",line:"#27375c",text:"#f3f6fc",muted:"#9ca9c4",accent:"#ffd34d",onaccent:"#1d1500",primary:"#2f63c8",onprimary:"#ffffff",glow:"#152a52"}
 };
 function easterDate(y){
   const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
@@ -183,13 +189,23 @@ function festive(t){
   if(day>=D(8,20)&&day<=D(8,25)) return "independence";
   return "green";
 }
-const theme = THEMES[festive(new Date())];
-for(const [k,v] of Object.entries(theme)) if(typeof v==="string") document.documentElement.style.setProperty("--"+k,v);
-document.querySelector('meta[name=theme-color]').content = theme.bg;
+/* тема — та сама, що зараз на касі в НК (каса сама кладе її в базу); поки не знаємо — за святами */
+let theme = null, themeKey = null;
+function applyTheme(key){
+  if(!THEMES[key]) key = festive(new Date());
+  if(key===themeKey) return;
+  themeKey=key; theme=THEMES[key];
+  for(const [k,v] of Object.entries(theme)) if(typeof v==="string") document.documentElement.style.setProperty("--"+k,v);
+  document.querySelector('meta[name=theme-color]').content = theme.bg;
+  document.documentElement.style.colorScheme = key==="light" ? "light" : "dark";
+  if(window.tg){ try{ tg.setHeaderColor(theme.bg); tg.setBackgroundColor(theme.bg); }catch(e){} }
+  store("nk_theme", key);
+}
 
 /* ---------- Телеграм ---------- */
 const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData !== undefined ? Telegram.WebApp : null;
-if(tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor(theme.bg); tg.setBackgroundColor(theme.bg); }catch(e){} }
+window.tg = tg;
+if(tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
 
 /* ---------- дрібниці ---------- */
 const $ = s => document.querySelector(s);
@@ -358,6 +374,7 @@ async function refresh(){
     const changed=[];
     if(menu) for(const it of m.items) if(prices[it.id]!==undefined && prices[it.id]!==Number(it.price)) changed.push(it.id);
     const same = menu && JSON.stringify(menu.items)===JSON.stringify(m.items) && JSON.stringify(menu.duty)===JSON.stringify(m.duty) && menu.note===m.note;
+    applyTheme(m.theme);
     menu=m; fromCache=false; lastOk=new Date();
     prices={}; m.items.forEach(it=>prices[it.id]=Number(it.price));
     store("nk_menu",{menu:m,at:lastOk.toISOString()});
@@ -366,7 +383,7 @@ async function refresh(){
     console.warn("меню:",e);
     if(!menu){
       const c=load("nk_menu");
-      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; renderDuty(); render(); }
+      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderDuty(); render(); }
       else $("#list").innerHTML=`<div class="empty">Не вдалося завантажити меню. Перевірте інтернет — спробую ще раз за кілька секунд.</div>`;
     } else fromCache=true;
   }
@@ -383,23 +400,27 @@ $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter") e.target.blur(); });
 /* ---------- скелет поки вантажиться ---------- */
 $("#list").innerHTML=`<section><div class="grid">${Array.from({length:6},()=>`<div class="card skel"><div class="pic"></div><div class="info"><div class="name">&nbsp;</div><div class="price">00 ₴</div></div></div>`).join("")}</div></section>`;
 
+applyTheme(load("nk_theme"));
 refresh();
 setInterval(()=>{ if(!document.hidden) refresh(); }, REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
 setInterval(setStatus, 60000);
 
-/* ---------- сніг (Миколая, Різдво) ---------- */
+/* ---------- сніг (у темах Миколая й Різдва) ---------- */
 (function(){
   const cv=$("#snow");
-  if(!theme.snow || matchMedia("(prefers-reduced-motion: reduce)").matches){ cv.remove(); return; }
-  const ctx=cv.getContext("2d"); let W,H,fl=[];
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ cv.remove(); return; }
+  const ctx=cv.getContext("2d"); let W,H,fl=[], was=false;
   const dpr=Math.min(devicePixelRatio||1,2);
   function size(){ W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+"px"; cv.style.height=H+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); }
   size(); addEventListener("resize",size);
   const N=Math.round(Math.min(70, W*H/14000));
   for(let i=0;i<N;i++) fl.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,w:Math.random()*6.28,o:.25+Math.random()*.55});
   (function tick(){
-    if(!document.hidden){
+    const on = theme && theme.snow;
+    if(!on && was){ ctx.clearRect(0,0,W,H); }
+    was = on;
+    if(on && !document.hidden){
       ctx.clearRect(0,0,W,H);
       for(const f of fl){
         f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.35;

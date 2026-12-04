@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.0";
+const APP_VERSION = "телефон 2.1";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -576,8 +576,7 @@ function renderCartSheet() {
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
     <label class="f">Хто купує</label>
-    ${recentBuyers(v).length ? `<div class="buyers">${recentBuyers(v).map(n => `<button class="buyer ${n === POS.worker ? "on" : ""}" data-b="${esc(n)}">${esc(n.split(" ")[0])}${v.wByName[n] && v.wByName[n].debt > 0 ? `<i>${short(v.wByName[n].debt)}</i>` : ""}</button>`).join("")}</div>` : ""}
-    <select data-w style="margin-top:8px"><option value="">— усі люди —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+    <select data-w><option value="">— оберіть —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
     ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
     <div style="margin-top:10px" class="seg">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
     <label class="switch"><span>Знижка 15%</span><input type="checkbox" data-disc ${POS.discount ? "checked" : ""}><span class="t"></span></label>
@@ -649,8 +648,6 @@ async function checkout(action) {
     return toast(e.text || e.message, "dan");
   }
   busySell = false;
-  rememberBuyer(worker);
-  doneAnim(action === "Подарунок" ? "Подаровано" : money(total));
   pulseBalance();
   renderAll();
   const verb = { "Продаж": "Продано", "Борг": `Записано в борг (${worker})`, "Подарунок": "Подаровано" }[action];

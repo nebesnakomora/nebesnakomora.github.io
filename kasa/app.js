@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.8";
+const APP_VERSION = "телефон 2.9";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1026,6 +1026,8 @@ function statusText(opened, duty) {
     const d = by[(today + k) % 7];
     if (d) { out.push(`Наступного разу: ${k === 1 ? "завтра" : DAYS[(today + k) % 7].toLowerCase()}${d.time ? ", " + d.time : ""}.`); break; }
   }
+  const pp = dutyPeople(by[today] || {}).filter(p => p.name || p.phone);
+  if (pp.length) out.push(`Якщо хочете, щоб відчинили раніше, зверніться до ${pp.length > 1 ? "чергових братів" : "чергового брата"}: ` + pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", "));
   out.push("Дякуємо, що заходили! 🙏");
   return out.join("\n");
 }

@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 1.1";
+const APP_VERSION = "телефон 1.2";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1021,26 +1021,64 @@ const perBounds = name => { const p = periods().find(x => x[0] === name); return
 
 async function moneySheet() {
   if (!await askAdmin("Гроші каси — лише для адміністратора.")) return;
-  const v = view(), d = v.dash;
+  const d = view().dash;
+  let sm = null;
+  try { sm = await rpc("nk_money_summary", {}, { admin: true }); } catch (e) { }
+  const f = k => num(sm && sm[k]);
+  const known = sm && sm.cash != null;
   const s = sheet(`<h2>Гроші</h2><div class="kpis">
-    <div class="kpi"><small>У КАСІ</small><b>${money(d.balance)}</b><span>готівка + картка</span></div>
+    <div class="kpi"><small>У КАСІ РАЗОМ</small><b>${money(d.balance)}</b><span>готівка + картка</span></div>
     <div class="kpi" data-mp style="cursor:pointer"><small>ПРИБУТОК МІСЯЦЯ</small><b>•••</b><span>натисніть, щоб побачити</span></div>
-    <div class="kpi"><small>СЬОГОДНІ ВИТОРГ</small><b>${money(d.today_revenue)}</b><span>${d.today_receipts || 0} чеків</span></div>
+    <div class="kpi"><small>ГОТІВКА</small><b>${known ? money(f("cash")) : "?"}</b><span>${known ? "звірено " + fmtDate(new Date(sm.checked_at)) : sm ? "зробіть «Звірку каси»" : "запустіть 09_groshi.sql"}</span></div>
+    <div class="kpi"><small>НА КАРТЦІ</small><b>${known ? money(f("card")) : "?"}</b><span>&nbsp;</span></div>
+    <div class="kpi"><small>ТОВАР НА СКЛАДІ</small><b>${sm ? money(f("goods_cost")) : "—"}</b><span>${sm ? `за закупом · ${f("goods_count")} шт` : ""}</span></div>
+    <div class="kpi"><small>БОРГИ</small><b>${sm ? money(f("debts")) : "—"}</b><span>${sm ? f("debtors") + " людей" : ""}</span></div></div>
+    ${sm ? `<div class="card" style="text-align:center"><div class="muted" style="font-size:12px;letter-spacing:.06em">РАЗОМ: КАСА + ТОВАР</div>
+      <div style="font-size:30px;font-weight:800;color:var(--accent)">${money(f("total") + f("goods_cost"))}</div>
+      <div class="muted" style="font-size:12px">товар у продажу коштує ${money(f("goods_price"))} · ще ${money(f("debts"))} мають повернути</div></div>` : ""}
+    <div class="kpis" style="margin-top:10px"><div class="kpi"><small>СЬОГОДНІ ВИТОРГ</small><b>${money(d.today_revenue)}</b><span>${d.today_receipts || 0} чеків</span></div>
     <div class="kpi"><small>СЬОГОДНІ ПРИБУТОК</small><b>${money(d.today_profit)}</b><span>&nbsp;</span></div></div>
-    <div class="menu-list"><button data-a="exp">${ICON.out}Взяти на закупи</button><button data-a="ret">${ICON.in}Повернути решту</button>
+    <div class="menu-list"><button data-a="check">${ICON.clip}Звірити касу</button><button data-a="exp">${ICON.out}Взяти на закупи</button><button data-a="ret">${ICON.in}Повернути решту</button>
     <button data-a="annul">${ICON.x}Анулювати прибуток місяця</button><button data-a="close">${ICON.lock}Закрити місяць</button></div>`);
   $("[data-mp]", s.el).onclick = e => { e.currentTarget.querySelector("b").textContent = money(d.month_profit); e.currentTarget.querySelector("span").textContent = d.month || ""; };
-  const cash = async (kind) => {
-    const a = prompt(kind === "expense" ? "Скільки взяли на закупи, ₴" : "Скільки повернули, ₴"); if (!a) return;
-    const x = Number(a.replace(",", ".")); if (!(x > 0)) return toast("Неправильна сума", "wrn");
-    const c = prompt("Коментар (необов'язково)", kind === "expense" ? "Закупи" : "Залишок") || "";
-    s.close();
-    if (await adminCall("nk_cash", { p_at: nowIso(), p_kind: kind, p_amount: x, p_comment: c }, "Лише адміністратор.")) { pulseBalance(); toast("Записано"); }
+  const cashOp = (kind) => {
+    let method = "Готівка";
+    const c = sheet(`<h2>${kind === "expense" ? "Взяти на закупи" : "Повернути решту"}</h2>
+      <label class="f">Сума, ₴</label><input data-a inputmode="decimal">
+      <label class="f">${kind === "expense" ? "Звідки взяли" : "Куди повернули"}</label>
+      <div class="seg">${["Готівка", "Картка"].map(m => `<button data-m="${m}" class="${m === method ? "on" : ""}">${m}</button>`).join("")}</div>
+      <label class="f">Коментар</label><input data-c placeholder="${kind === "expense" ? "Закупи" : "Залишок"}">
+      <button class="btn pri full" style="margin-top:14px" data-go>Провести</button>`);
+    $$("[data-m]", c.el).forEach(b => b.onclick = () => { method = b.dataset.m; $$("[data-m]", c.el).forEach(x => x.classList.toggle("on", x === b)); });
+    $("[data-go]", c.el).onclick = async () => {
+      const x = Number($("[data-a]", c.el).value.replace(",", ".")); if (!(x > 0)) return toast("Вкажіть суму", "wrn");
+      c.close(); s.close();
+      if (await adminCall("nk_cash", { p_at: nowIso(), p_kind: kind, p_amount: x, p_comment: $("[data-c]", c.el).value.trim(), p_method: method }, "Лише адміністратор.")) { pulseBalance(); toast("Записано"); }
+    };
+  };
+  const check = () => {
+    const c = sheet(`<h2>Звірка каси</h2><p class="muted" style="margin-top:0;font-size:13px">Перерахуйте готівку і гляньте залишок на картці. Далі програма сама вестиме обидві суми.</p>
+      <label class="f">Готівки в касі зараз, ₴</label><input data-cash inputmode="decimal">
+      <label class="f">На картці зараз, ₴</label><input data-card inputmode="decimal">
+      <div class="muted" data-info style="font-size:13px;margin-top:8px">За програмою разом: ${money(d.balance)}</div>
+      <button class="btn pri full" style="margin-top:14px" data-go>Зберегти звірку</button>`);
+    const val = sel => Number(($(sel, c.el).value || "").replace(",", "."));
+    const upd = () => { const t = (val("[data-cash]") || 0) + (val("[data-card]") || 0), df = t - num(d.balance);
+      $("[data-info]", c.el).textContent = `За програмою: ${money(d.balance)} · ви вказали ${money(t)}` + (Math.abs(df) < 0.005 ? "" : ` · ${df > 0 ? "більше" : "менше"} на ${money(Math.abs(df))}`); };
+    $("[data-cash]", c.el).oninput = upd; $("[data-card]", c.el).oninput = upd;
+    $("[data-go]", c.el).onclick = async () => {
+      const a = val("[data-cash]"), b = val("[data-card]");
+      if (!(a >= 0) || !(b >= 0) || $("[data-cash]", c.el).value === "" || $("[data-card]", c.el).value === "") return toast("Впишіть обидві суми (0, якщо порожньо)", "wrn");
+      c.close(); s.close();
+      const r = await adminCall("nk_cash_check", { p_cash: a, p_card: b }, "Лише адміністратор.");
+      if (r) { const df = num(r.diff); toast(Math.abs(df) < 0.005 ? "Звірено — збігається з програмою" : `Звірено. Різниця: ${df > 0 ? "+" : "−"}${money(Math.abs(df))} (записано в архів)`, Math.abs(df) < 0.005 ? "" : "wrn"); }
+    };
   };
   $$("[data-a]", s.el).forEach(b => b.onclick = async () => {
     const a = b.dataset.a;
-    if (a === "exp") return cash("expense");
-    if (a === "ret") return cash("return");
+    if (a === "check") return check();
+    if (a === "exp") return cashOp("expense");
+    if (a === "ret") return cashOp("return");
     if (a === "annul") {
       if (!await confirmBox(`Анулювати прибуток цього місяця (${money(d.month_profit)})?`, "Анулювати", true)) return;
       s.close(); if (await adminCall("nk_annul_month_profit", {}, "Лише адміністратор.")) toast("Прибуток анульовано");
@@ -1106,7 +1144,7 @@ async function logsSheet() {
   if (!await askAdmin("Архів доступний лише адміністратору.")) return;
   const TYPES = [["Усе", () => true], ["Продажі", a => a.startsWith("Продаж")], ["Борги", a => a.startsWith("Борг")],
   ["Погашення", a => a === "Погашення боргу"], ["Прихід", a => a.startsWith("Прихід")], ["Списання", a => a.startsWith("Списання") || a.startsWith("Подарунок")],
-  ["Каса", a => /Витрата|Повернення залишку|Анулювання/.test(a)], ["Скасування", a => a.includes("скасування")]];
+  ["Каса", a => /Витрата|Повернення залишку|Анулювання|Звірка/.test(a)], ["Скасування", a => a.includes("скасування")]];
   const s = sheet(`<h2>Архів</h2><div class="row">${periodSelect("Сьогодні")}<select data-t>${TYPES.map(([n]) => `<option>${n}</option>`).join("")}</select></div>
     <div data-b style="margin-top:10px"></div>`);
   const draw = async () => {

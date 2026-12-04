@@ -1,4 +1,4 @@
-/* «Небесна Комора» — каса для телефонів (iPhone і Android).
+/* «Небесна Комора» - каса для телефонів (iPhone і Android).
    Та сама хмарна база й ті самі операції, що й у касі на ноутбуці. */
 "use strict";
 
@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.7";
+const APP_VERSION = "телефон 2.8";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -229,7 +229,7 @@ async function syncOnce(force = false) {
   } finally { syncing = false; }
 }
 
-/* одна операція: з інтернетом — одразу в базу; без — у чергу (лише продаж, погашення боргу, прихід) */
+/* одна операція: з інтернетом - одразу в базу; без - у чергу (лише продаж, погашення боргу, прихід) */
 async function run(fn, params, effect = {}, { admin = false } = {}) {
   const op = { op_id: uuid(), fn, params, effect, created: Date.now(), offline: false };
   if (admin) return rpc(fn, { ...params, p_op: op.op_id }, { admin: true });
@@ -342,7 +342,7 @@ function sheet(html, { onClose } = {}) {
   scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
   const sh = scrim.querySelector(".sheet");
   sh.querySelector(".x").onclick = close;
-  // потягнути аркуш донизу — закрити
+  // потягнути аркуш донизу - закрити
   let y0 = null;
   sh.addEventListener("touchstart", e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
   sh.addEventListener("touchmove", e => { if (y0 !== null && e.touches[0].clientY - y0 > 0) sh.style.transform = `translateY(${e.touches[0].clientY - y0}px)`; }, { passive: true });
@@ -576,7 +576,7 @@ function renderCartSheet() {
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
     <label class="f">Касир</label>
-    <select data-w><option value="">— оберіть —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+    <select data-w><option value="">- оберіть -</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
     ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
     <div style="margin-top:10px" class="seg">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
     <label class="switch"><span>Знижка 15%</span><input type="checkbox" data-disc ${POS.discount ? "checked" : ""}><span class="t"></span></label>
@@ -623,7 +623,7 @@ async function checkout(action) {
     const limit = num(v.dash.debt_limit) || 500, debt = v.wByName[POS.worker].debt;
     if (debt + total > limit + 0.004) {
       if (!online) return toast("Борг понад ліміт без інтернету провести не можна", "dan");
-      const ok = await askAdmin(`У ${POS.worker} борг ${money(debt)}. З цим чеком буде ${money(debt + total)} — більше за ліміт ${short(limit)} ₴. Дозволити як виняток?`);
+      const ok = await askAdmin(`У ${POS.worker} борг ${money(debt)}. З цим чеком буде ${money(debt + total)} - більше за ліміт ${short(limit)} ₴. Дозволити як виняток?`);
       if (!ok) return;
       admin = true;
     }
@@ -692,7 +692,7 @@ function renderItems() {
   $$(".it", box).forEach(r => r.onclick = () => editItem(+r.dataset.id));
 }
 function catOptions(sel) {
-  return `<option value="">— без категорії —</option>` + D.categories.map(c => `<option ${c.name === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  return `<option value="">- без категорії -</option>` + D.categories.map(c => `<option ${c.name === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
 }
 const PHOTO_SHOPS = [["Сільпо", "https://silpo.ua/search?find={q}"], ["АТБ", "https://www.atbmarket.com/sch?query={q}"],
 ["Metro", "https://metro.zakaz.ua/uk/search/?q={q}"], ["Google", "https://www.google.com/search?tbm=isch&q={q}"]];
@@ -762,7 +762,7 @@ function editItem(id) {
     const dup = D.items.find(x => data.barcode && x.barcode === data.barcode && x.id !== id);
     if (dup) return err.textContent = `Цей штрихкод уже має «${dup.name}»`;
     s.close();
-    const r = await workerCall("nk_save_item", { p_id: id || null, p_item: data }, "Зміна товару — підтвердіть паролем працівника.");
+    const r = await workerCall("nk_save_item", { p_id: id || null, p_item: data }, "Зміна товару - підтвердіть паролем працівника.");
     if (r) { toast(it ? "Збережено" : "Товар додано"); if (!it && r.id) setTimeout(() => editItem(r.id), 300); }
   };
   if (!it) return;
@@ -817,7 +817,7 @@ function writeOff(it) {
     const q = parseInt($("[data-q]", s.el).value, 10);
     if (!(q > 0)) return toast("Вкажіть кількість", "wrn");
     s.close();
-    if (await workerCall("nk_write_off", { p_at: nowIso(), p_item: it.name, p_qty: q, p_reason: $("[data-r]", s.el).value }, "Списання — підтвердіть паролем працівника."))
+    if (await workerCall("nk_write_off", { p_at: nowIso(), p_item: it.name, p_qty: q, p_reason: $("[data-r]", s.el).value }, "Списання - підтвердіть паролем працівника."))
       toast(`Списано: ${it.name} × ${q}`);
   };
 }
@@ -847,7 +847,7 @@ function receiveGoods() {
     const q = norm(qEl.value.trim());
     if (!q) { found.innerHTML = ""; return; }
     const list = D.items.filter(i => norm(i.name).includes(q) || i.barcode === qEl.value.trim()).slice(0, 8);
-    found.innerHTML = `<div class="card list" style="padding:2px 12px">${list.map(i => `<div class="it" data-n="${esc(i.name)}"><div class="grow ell">${esc(i.name)}</div><span class="muted">${i.unlimited ? "∞" : i.stock + " шт"}</span></div>`).join("") || '<div class="muted" style="padding:10px">Не знайдено — спершу додайте товар</div>'}</div>`;
+    found.innerHTML = `<div class="card list" style="padding:2px 12px">${list.map(i => `<div class="it" data-n="${esc(i.name)}"><div class="grow ell">${esc(i.name)}</div><span class="muted">${i.unlimited ? "∞" : i.stock + " шт"}</span></div>`).join("") || '<div class="muted" style="padding:10px">Не знайдено - спершу додайте товар</div>'}</div>`;
     $$(".it", found).forEach(r => r.onclick = () => {
       const it = D.items.find(x => x.name === r.dataset.n);
       if (!lines.find(l => l.item === it.name)) lines.push({ item: it.name, qty: 1, buy_price: it.buy_price });
@@ -862,7 +862,7 @@ function receiveGoods() {
     try {
       const r = await run("nk_receive", { p_at: nowIso(), p_lines: ok, p_comment: $("[data-c]", s.el).value.trim() }, effect);
       renderAll();
-      toast(r.queued ? "Прихід записано — відправлю, щойно буде інтернет" : `Прихід проведено: ${money(ok.reduce((a, l) => a + l.qty * l.buy_price, 0))}`);
+      toast(r.queued ? "Прихід записано - відправлю, щойно буде інтернет" : `Прихід проведено: ${money(ok.reduce((a, l) => a + l.qty * l.buy_price, 0))}`);
     } catch (e) { toast(e.text || e.message, "dan"); }
   };
   setTimeout(() => qEl.focus(), 250);
@@ -917,10 +917,10 @@ function inventorySheet() {
     <button class="btn pri full" style="margin-top:14px" data-go>Зберегти результат</button>`);
   $("[data-go]", s.el).onclick = async () => {
     const counts = $$("[data-n]", s.el).filter(e => e.value.trim() !== "" && +e.value !== +e.dataset.was).map(e => ({ item: e.dataset.n, actual: parseInt(e.value, 10) || 0 }));
-    if (!counts.length) { s.close(); return toast("Усе збігається — нічого не змінено"); }
+    if (!counts.length) { s.close(); return toast("Усе збігається - нічого не змінено"); }
     if (!await confirmBox(`Змінити залишок у ${counts.length} товар(ах)? Нестача піде як списання.`, "Зберегти")) return;
     s.close();
-    const r = await workerCall("nk_inventory", { p_at: nowIso(), p_counts: counts }, "Інвентаризацію проводить працівник — підтвердіть паролем.");
+    const r = await workerCall("nk_inventory", { p_at: nowIso(), p_counts: counts }, "Інвентаризацію проводить працівник - підтвердіть паролем.");
     if (r) toast(`Готово: нестача в ${r.short || 0}, надлишок у ${r.extra || 0}`);
   };
 }
@@ -928,7 +928,7 @@ function pricesSheet() {
   const s = sheet(`<h2>Змінити ціни</h2>
     <label class="f">Які товари</label><select data-scope><option value="">Усі категорії</option>${D.categories.map(c => `<option>${esc(c.name)}</option>`).join("")}</select>
     <label class="f">Як змінити</label><div class="seg" data-mode><button data-m="pct" class="on">на %</button><button data-m="uah">на ₴</button></div>
-    <label class="f">Скільки (мінус — знизити)</label><input data-v inputmode="decimal" placeholder="напр. 10 або -5">
+    <label class="f">Скільки (мінус - знизити)</label><input data-v inputmode="decimal" placeholder="напр. 10 або -5">
     <label class="switch"><span>Округлити до 5 ₴</span><input type="checkbox" data-r5><span class="t"></span></label>
     <div data-prev class="muted" style="font-size:13px"></div>
     <button class="btn pri full" style="margin-top:12px" data-go>Застосувати</button>`);
@@ -952,7 +952,7 @@ function pricesSheet() {
     const v = $("[data-v]", s.el).value, sc = $("[data-scope]", s.el).value || "Усі категорії";
     s.close();
     const r = await workerCall("nk_set_prices", { p_changes: Object.entries(p).map(([id, price]) => ({ id: +id, price })), p_scope: sc,
-      p_desc: (mode === "pct" ? `${v}%` : `${v} ₴`) + ($("[data-r5]", s.el).checked ? " · округлено до 5" : "") }, "Зміна цін — підтвердіть паролем працівника.");
+      p_desc: (mode === "pct" ? `${v}%` : `${v} ₴`) + ($("[data-r5]", s.el).checked ? " · округлено до 5" : "") }, "Зміна цін - підтвердіть паролем працівника.");
     if (r) toast(`Ціни змінено: ${r.count || Object.keys(p).length}`);
   };
 }
@@ -972,7 +972,7 @@ function orderSheet() {
 }
 async function postArrivals() {
   if (!online) return toast("Для цього потрібен інтернет", "wrn");
-  if (!await askWorker("Пост про надходження — підтвердіть паролем працівника.")) return;
+  if (!await askWorker("Пост про надходження - підтвердіть паролем працівника.")) return;
   let data;
   try { data = await rpc("nk_arrivals", {}); } catch (e) { return toast(e.text || e.message, "dan"); }
   if (!data.ready) return toast("Телеграм ще не підключено (05_telegram.sql)", "wrn");
@@ -991,9 +991,9 @@ async function postArrivals() {
     for (const it of chosen) {
       const c = it.category || "Інше";
       if (c !== cat) { if (cat !== null) out.push(""); out.push(`<b>${H(c)}</b>`); cat = c; }
-      out.push(`• ${H(it.name)} — ${short(it.price)} ₴` + (it.new ? "  🆕" : ""));
+      out.push(`• ${H(it.name)} - ${short(it.price)} ₴` + (it.new ? "  🆕" : ""));
     }
-    out.push("", "Усе, що зараз є в наявності, і ціни — у меню 👇");
+    out.push("", "Усе, що зараз є в наявності, і ціни - у меню 👇");
     s.close();
     try {
       const r = await rpc("nk_tg_post", { p_text: out.join("\n"), p_button: "📋 Відкрити меню", p_url: MENU_BOT_LINK });
@@ -1003,7 +1003,7 @@ async function postArrivals() {
         const x = await rpc("nk_tg_result", { p_id: r.request_id });
         if (x.done) return toast(x.ok ? "Пост у каналі ✓" : `Телеграм не прийняв пост: ${x.error || ""}`, x.ok ? "" : "dan");
       }
-      toast("Телеграм довго не відповідає — гляньте канал за хвилину", "wrn");
+      toast("Телеграм довго не відповідає - гляньте канал за хвилину", "wrn");
     } catch (e) { toast(e.text || e.message, "dan"); }
   };
 }
@@ -1018,7 +1018,7 @@ function statusText(opened, duty) {
     if (pp.length) out.push((pp.length > 1 ? "Сьогодні чергують: " : "Сьогодні чергує: ") + pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", "));
     if (d.time) out.push("🕖 " + d.time);
     if (out.length > 2) out.push("");
-    out.push("Заходьте! Що є в наявності і ціни — у меню 👇");
+    out.push("Заходьте! Що є в наявності і ціни - у меню 👇");
     return out.join("\n");
   }
   const out = ["🔒 Небесна Комора на сьогодні зачинилась.", ""];
@@ -1031,9 +1031,9 @@ function statusText(opened, duty) {
 }
 async function postStatus(opened) {
   if (!online) return toast("Для цього потрібен інтернет", "wrn");
-  if (!await askWorker("Пост у канал — підтвердіть паролем працівника.")) return;
+  if (!await askWorker("Пост у канал - підтвердіть паролем працівника.")) return;
   const s = sheet(`<h2>Пост у канал: НК ${opened ? "відчинилась" : "зачинилась"}</h2>
-    <p class="muted" style="margin-top:0;font-size:13px">Перший рядок буде жирним. Під постом — кнопка «📋 Відкрити меню».</p>
+    <p class="muted" style="margin-top:0;font-size:13px">Перший рядок буде жирним. Під постом - кнопка «📋 Відкрити меню».</p>
     <textarea data-t rows="8">${esc(statusText(opened, D.duty))}</textarea>
     <button class="btn pri full" style="margin-top:14px" data-go>Надіслати в канал</button>`);
   $("[data-go]", s.el).onclick = async () => {
@@ -1050,7 +1050,7 @@ async function postStatus(opened) {
         const x = await rpc("nk_tg_result", { p_id: r.request_id });
         if (x.done) return toast(x.ok ? "Пост у каналі ✓" : `Телеграм не прийняв пост: ${x.error || ""}`, x.ok ? "" : "dan");
       }
-      toast("Телеграм довго не відповідає — гляньте канал за хвилину", "wrn");
+      toast("Телеграм довго не відповідає - гляньте канал за хвилину", "wrn");
     } catch (e) {
       toast(/nk_tg_say/.test(e.text || "") ? "Спершу запустіть 12_vidchyneno.sql у Supabase" : (e.text || "Немає інтернету"), "dan");
     }
@@ -1071,7 +1071,7 @@ function renderDebts() {
       : `<div class="empty">Боргів немає 🎉</div>`}
     <div class="sec">Усі люди</div>
     <div class="card list" style="padding:2px 12px">${v.workers.map(w => `<div class="it"><div class="grow">${esc(w.name)}</div>
-      <span class="muted">${w.debt > 0 ? money(w.debt) : "—"}</span><button class="btn sm dan" data-del="${esc(w.name)}">✕</button></div>`).join("")}</div>
+      <span class="muted">${w.debt > 0 ? money(w.debt) : "-"}</span><button class="btn sm dan" data-del="${esc(w.name)}">✕</button></div>`).join("")}</div>
     <div class="acts"><button class="btn grow" data-add>+ Додати людину</button><button class="btn grow" data-limit>Ліміт боргу</button></div>`;
   $$("[data-w]").forEach(r => r.onclick = () => payDebt(r.dataset.w));
   $$("[data-del]").forEach(b => b.onclick = async e => {
@@ -1148,7 +1148,7 @@ function periodSelect(def = "Цей місяць") {
 const perBounds = name => { const p = periods().find(x => x[0] === name); return p ? [p[1], p[2]] : [null, null]; };
 
 async function moneySheet() {
-  if (!await askAdmin("Гроші каси — лише для адміністратора.")) return;
+  if (!await askAdmin("Гроші каси - лише для адміністратора.")) return;
   const d = view().dash;
   let sm = null;
   try { sm = await rpc("nk_money_summary", {}, { admin: true }); } catch (e) { }
@@ -1156,8 +1156,8 @@ async function moneySheet() {
   const s = sheet(`<h2>Гроші</h2><div class="kpis">
     <div class="kpi"><small>У КАСІ</small><b>${money(d.balance)}</b><span>${sm && sm.checked_at ? `звірка ${fmtDate(new Date(sm.checked_at))}: ${Math.abs(f("check_diff")) < 0.005 ? "збіглося" : (f("check_diff") > 0 ? "більше на " : "менше на ") + money(Math.abs(f("check_diff")))}` : "готівка + картка"}</span></div>
     <div class="kpi" data-mp style="cursor:pointer"><small>ПРИБУТОК МІСЯЦЯ</small><b>•••</b><span>натисніть, щоб побачити</span></div>
-    <div class="kpi"><small>ТОВАР НА СКЛАДІ</small><b>${sm ? money(f("goods_cost")) : "—"}</b><span>${sm ? `за закупом · ${f("goods_count")} шт` : "запустіть 10_odyn_rakhunok.sql"}</span></div>
-    <div class="kpi"><small>БОРГИ</small><b>${sm ? money(f("debts")) : "—"}</b><span>${sm ? f("debtors") + " людей" : ""}</span></div></div>
+    <div class="kpi"><small>ТОВАР НА СКЛАДІ</small><b>${sm ? money(f("goods_cost")) : "-"}</b><span>${sm ? `за закупом · ${f("goods_count")} шт` : "запустіть 10_odyn_rakhunok.sql"}</span></div>
+    <div class="kpi"><small>БОРГИ</small><b>${sm ? money(f("debts")) : "-"}</b><span>${sm ? f("debtors") + " людей" : ""}</span></div></div>
     ${sm ? `<div class="card" style="text-align:center"><div class="muted" style="font-size:12px;letter-spacing:.06em">РАЗОМ: КАСА + ТОВАР</div>
       <div style="font-size:30px;font-weight:800;color:var(--accent)">${money(f("total") + f("goods_cost"))}</div>
       <div class="muted" style="font-size:12px">товар у продажу коштує ${money(f("goods_price"))} · ще ${money(f("debts"))} мають повернути</div></div>` : ""}
@@ -1178,7 +1178,7 @@ async function moneySheet() {
     };
   };
   const check = () => {
-    const c = sheet(`<h2>Звірка каси</h2><p class="muted" style="margin-top:0;font-size:13px">Порахуйте готівку і додайте залишок на картці — одна загальна сума.</p>
+    const c = sheet(`<h2>Звірка каси</h2><p class="muted" style="margin-top:0;font-size:13px">Порахуйте готівку і додайте залишок на картці - одна загальна сума.</p>
       <label class="f">Усього грошей зараз, ₴</label><input data-sum inputmode="decimal">
       <div class="muted" data-info style="font-size:13px;margin-top:8px">За програмою: ${money(d.balance)}</div>
       <button class="btn pri full" style="margin-top:14px" data-go>Зберегти звірку</button>`);
@@ -1190,7 +1190,7 @@ async function moneySheet() {
       if ($("[data-sum]", c.el).value === "" || !(a >= 0)) return toast("Впишіть суму", "wrn");
       c.close(); s.close();
       const r = await adminCall("nk_cash_count", { p_amount: a }, "Лише адміністратор.");
-      if (r) { const df = num(r.diff); toast(Math.abs(df) < 0.005 ? "Звірено — збігається з програмою" : `Звірено. Різниця: ${df > 0 ? "+" : "−"}${money(Math.abs(df))} (записано в архів)`, Math.abs(df) < 0.005 ? "" : "wrn"); }
+      if (r) { const df = num(r.diff); toast(Math.abs(df) < 0.005 ? "Звірено - збігається з програмою" : `Звірено. Різниця: ${df > 0 ? "+" : "−"}${money(Math.abs(df))} (записано в архів)`, Math.abs(df) < 0.005 ? "" : "wrn"); }
     };
   };
   $$("[data-a]", s.el).forEach(b => b.onclick = async () => {
@@ -1219,7 +1219,7 @@ async function reportsSheet() {
     const [a, b] = perBounds($("[data-per]", s.el).value);
     let logs, all;
     try {
-      if (!adminActive() && !await askAdmin("Минуло 5 хвилин — пароль адміна ще раз.")) return s.close();
+      if (!adminActive() && !await askAdmin("Минуло 5 хвилин - пароль адміна ще раз.")) return s.close();
       [logs, all] = await Promise.all([fetchLogs(a, b), select("logs", "select=item,at&or=(action.like.Продаж*,action.like.Борг*)&order=at.desc&limit=20000", { admin: true })]);
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; return; }
     const isSale = x => x.startsWith("Продаж") || x.startsWith("Борг");
@@ -1246,14 +1246,14 @@ async function reportsSheet() {
     box.innerHTML = `<div class="kpis">
       <div class="kpi"><small>ВИТОРГ</small><b>${money(revenue)}</b><span>продаж + борг</span></div>
       <div class="kpi"><small>ПРИБУТОК</small><b>${money(profit)}</b><span>після списань</span></div>
-      <div class="kpi"><small>НАЦІНКА</small><b>${margin == null ? "—" : "+" + Math.round(margin) + "%"}</b><span>до закупу</span></div>
+      <div class="kpi"><small>НАЦІНКА</small><b>${margin == null ? "-" : "+" + Math.round(margin) + "%"}</b><span>до закупу</span></div>
       <div class="kpi"><small>ЧЕКІВ</small><b>${receipts}</b><span>середній ${money(receipts ? revenue / receipts : 0)}</span></div>
       <div class="kpi"><small>ВТРАТИ</small><b>${money(losses)}</b><span>списання + подарунки</span></div></div>
       <div class="card"><h3>Прибуток за категоріями</h3>${crow.map(([c, v]) => `<div style="margin:8px 0"><div class="row" style="font-size:13px"><span class="grow">${esc(c)}</span><b>${short(Math.round(v[1]))}</b><span class="muted">/ ${short(Math.round(v[0]))} ₴</span></div>
         <div style="background:var(--line);border-radius:4px;height:8px;margin-top:4px"><div class="bar" style="width:${v[1] / topP * 100}%"></div></div></div>`).join("") || '<div class="muted">немає продажів</div>'}</div>
       <div class="card"><h3>Дні тижня</h3>${bars(WEEKDAYS.map((n, i) => [n, wd[i]]))}</div>
       ${hours.length ? `<div class="card"><h3>Години</h3>${bars(hours)}</div>` : ""}
-      <div class="card"><h3>Топ-10 товарів за прибутком</h3>${top.map(([n, v], i) => `<div class="row" style="padding:6px 0;font-size:13px"><span class="muted" style="width:20px">${i + 1}.</span><span class="grow ell">${esc(n)}</span><span class="muted">${v[0]} шт</span><b class="accent">${money(v[2])}</b></div>`).join("") || '<div class="muted">—</div>'}</div>
+      <div class="card"><h3>Топ-10 товарів за прибутком</h3>${top.map(([n, v], i) => `<div class="row" style="padding:6px 0;font-size:13px"><span class="muted" style="width:20px">${i + 1}.</span><span class="grow ell">${esc(n)}</span><span class="muted">${v[0]} шт</span><b class="accent">${money(v[2])}</b></div>`).join("") || '<div class="muted">-</div>'}</div>
       <div class="card"><h3>Без руху 30 днів</h3>${dead.slice(0, 30).map(([i, val]) => `<div class="row" style="padding:6px 0;font-size:13px"><span class="grow ell">${esc(i.name)}</span><span class="muted">${i.stock} шт</span><b class="warn">${money(val)}</b></div>`).join("") || '<div class="muted">усе продається 👍</div>'}</div>`;
   };
   $("[data-per]", s.el).onchange = draw;
@@ -1272,7 +1272,7 @@ async function logsSheet() {
     const [a, b] = perBounds($("[data-per]", s.el).value);
     let logs;
     try {
-      if (!adminActive() && !await askAdmin("Минуло 5 хвилин — пароль адміна ще раз.")) return s.close();
+      if (!adminActive() && !await askAdmin("Минуло 5 хвилин - пароль адміна ще раз.")) return s.close();
       logs = await fetchLogs(a, b);
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; return; }
     const f = TYPES.find(t => t[0] === $("[data-t]", s.el).value)[1];
@@ -1295,7 +1295,7 @@ async function logsSheet() {
     }).join("");
     $$("[data-cx]", box).forEach(btn => btn.onclick = async () => {
       if (!await confirmBox("Скасувати цей чек? Товар повернеться на склад, борг (якщо був) зменшиться.", "Скасувати чек", true)) return;
-      if (await adminCall("nk_cancel_receipt", { p_receipt: btn.dataset.cx, p_quick: false }, "Скасування чека — лише адміністратор.")) { toast("Чек скасовано"); draw(); }
+      if (await adminCall("nk_cancel_receipt", { p_receipt: btn.dataset.cx, p_quick: false }, "Скасування чека - лише адміністратор.")) { toast("Чек скасовано"); draw(); }
     });
   };
   $("[data-per]", s.el).onchange = draw; $("[data-t]", s.el).onchange = draw;
@@ -1369,7 +1369,7 @@ async function dutySheet() {
   const got = Object.fromEntries(rows.map(r => [r.key, r.value || ""]));
   let duty = []; try { duty = JSON.parse(got.menu_duty || "[]"); } catch (e) { }
   const by = {}; duty.forEach(d => { if (d && Number.isInteger(d.day)) by[d.day] = d; });
-  const s = sheet(`<h2>Графік чергувань</h2><p class="muted" style="margin-top:0;font-size:13px">Порожній день — у меню «зачинено». Другий черговий — необов'язково.</p>
+  const s = sheet(`<h2>Графік чергувань</h2><p class="muted" style="margin-top:0;font-size:13px">Порожній день - у меню «зачинено». Другий черговий - необов'язково.</p>
     ${DAYS.map((n, i) => { const d = by[i] || {}, pp = dutyPeople(d); while (pp.length < 2) pp.push({ name: "", phone: "" });
       return `<div class="card" style="padding:10px 12px"><div class="row"><b class="grow">${n}</b><input data-t="${i}" value="${esc(d.time || "")}" placeholder="19:00–20:30" style="width:140px;padding:8px"></div>
       ${pp.map((p, k) => `<div class="row" style="margin-top:6px"><input data-n="${i}-${k}" value="${esc(p.name)}" placeholder="Черговий ${k + 1}" style="padding:8px">
@@ -1386,7 +1386,7 @@ async function dutySheet() {
     s.close();
     for (const [k, v] of [["menu_duty", JSON.stringify(out)], ["menu_note", $("[data-note]", s.el).value.trim()]])
       if (!await adminCall("nk_set_setting", { p_key: k, p_value: v }, "Графік у меню змінює лише адміністратор.")) return;
-    toast("Збережено — меню покаже за кілька секунд");
+    toast("Збережено - меню покаже за кілька секунд");
   };
 }
 
@@ -1531,7 +1531,7 @@ function init() {
   renderHero(); FX.sync();
   if (S.session) showApp(); else showLogin();
   if ("serviceWorker" in navigator) {
-    // коли на GitHub з'явилась нова версія — один раз тихо перезавантажити сторінку
+    // коли на GitHub з'явилась нова версія - один раз тихо перезавантажити сторінку
     const had = !!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !reloaded) { reloaded = true; location.reload(); } });

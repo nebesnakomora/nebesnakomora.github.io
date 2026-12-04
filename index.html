@@ -444,7 +444,7 @@ function drawBagSheet(){
       <div class="st"><button data-m="${l.id}">−</button><b>${l.q}</b><button data-p="${l.id}">+</button></div></div>`;
   }).join("") + `<div class="tot"><span style="color:var(--muted)">Разом</span><b>${money(sum)}</b></div>
     <div style="display:flex;gap:8px"><button class="btn2" data-clear style="flex:1">Очистити</button></div>
-    <div class="hint">Це лише підрахунок для вас. Оплата - на касі в Небесній Коморі. Ціни оновлюються самі.</div>`;
+    <div class="hint">Це лише підрахунок для вас. Оплата - на касі в Небесній Коморі. Ціни оновлюються автоматично.</div>`;
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>bagAdd(+b.dataset.m,-1));
   box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>bagAdd(+b.dataset.p,1));
   box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ delete bag[+b.dataset.rm]; saveBag(); renderBag(); });
@@ -496,7 +496,7 @@ function setStatus(){
   if(fromCache){ live.classList.add("off"); st.textContent = "немає зв'язку · меню станом на " + (lastOk? hm(lastOk) : "раніше"); }
   else { live.classList.remove("off"); st.textContent = "ціни актуальні · оновлено о " + hm(lastOk||new Date()); }
   const n=menu? menu.items.length:0;
-  $("#foot").textContent = n? `У наявності ${n} ${n%10===1&&n%100!==11?"товар":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"товари":"товарів")} · меню оновлюється саме` : "";
+  $("#foot").textContent = n? `У наявності ${n} ${n%10===1&&n%100!==11?"товар":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"товари":"товарів")} · меню оновлюється автоматично` : "";
 }
 async function refresh(){
   try{

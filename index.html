@@ -174,7 +174,27 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:30px 0 0}
   background:var(--hi);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;transition:.3s;z-index:20}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
-main,header,.duty{position:relative;z-index:2}
+main,header,.duty,.combo{position:relative;z-index:2}
+/* комбо дня */
+.combo{margin:12px 0 4px;border-radius:var(--r);padding:14px 16px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));
+  background:radial-gradient(90% 140% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),linear-gradient(160deg,var(--hi),var(--card));
+  display:flex;align-items:center;gap:14px}
+.combo .pics{display:flex;flex:none}
+.combo .pics div{width:58px;height:58px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 16px -8px #000}
+.combo .pics div+div{margin-left:-14px}
+.combo .pics img{width:100%;height:100%;object-fit:contain}
+.combo .pics .none{background:var(--hi);color:var(--accent);font:700 24px "Cormorant Garamond",serif}
+.combo .t{flex:1;min-width:0}
+.combo .lab{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.combo .nm{font-weight:700;font-size:15px;margin-top:3px;line-height:1.25}
+.combo .pr{margin-top:4px;font-size:13px;color:var(--muted)}
+.combo .pr b{color:var(--text);font-size:17px}
+.combo .pr s{opacity:.8}
+.combo button{flex:none;border:0;border-radius:12px;padding:10px 12px;background:var(--accent);color:var(--onaccent);font:700 13px Inter,sans-serif}
+.combo{flex-wrap:wrap}
+.combo .lab{white-space:nowrap}
+@media(max-width:560px){.combo button{width:100%;padding:11px}}
+.bl.cmb{color:var(--accent);font-weight:700;justify-content:space-between;border-bottom:1px dashed var(--line)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -194,6 +214,7 @@ main,header,.duty{position:relative;z-index:2}
   </header>
 
   <div class="duty" id="duty" hidden></div>
+  <div class="combo" id="combo" hidden></div>
 
   <main>
     <div class="bar">
@@ -404,6 +425,33 @@ function bagAdd(id, d){
   renderBag(true);
   if(tg && tg.HapticFeedback){ try{ tg.HapticFeedback.selectionChanged(); }catch(e){} } else if(navigator.vibrate) navigator.vibrate(6);
 }
+/* ---------- комбо дня ---------- */
+function comboOn(){
+  const c = menu && menu.combo; if(!c) return null;
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  if(String(c.until||"") < today) return null;
+  const a = menu.items.find(i=>i.id===c.a_id), b = menu.items.find(i=>i.id===c.b_id);
+  return a && b ? {...c, a, b, full: Number(a.price)+Number(b.price)} : null;
+}
+function comboSave(){
+  const c = comboOn(); if(!c) return {k:0, save:0, c:null};
+  const k = Math.min(bag[c.a.id]||0, bag[c.b.id]||0);
+  return {k, save: k*(c.full - Number(c.price)), c};
+}
+function picBox(it){
+  const im = imgs[it.id];
+  return it.img ? `<div><img data-id="${it.id}" alt="" ${im&&im.ver===it.img?`src="${im.url}"`:""}></div>` : `<div class="none">${esc(it.name.charAt(0).toUpperCase())}</div>`;
+}
+function renderCombo(){
+  const el = $("#combo"), c = comboOn();
+  if(!c){ el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="pics">${picBox(c.a)}${picBox(c.b)}</div>
+    <div class="t"><div class="lab">🎁 Комбо дня</div><div class="nm">${esc(c.a.name)} + ${esc(c.b.name)}</div>
+    <div class="pr"><b>${money(c.price)}</b> замість <s>${money(c.full)}</s> · лише сьогодні</div></div>
+    <button id="comboAdd">+ У кошик</button>`;
+  $("#comboAdd").onclick = ()=>{ bagAdd(c.a.id, 1); bagAdd(c.b.id, 1); toast("Комбо в кошику"); };
+}
 function bagLines(){
   const byId = Object.fromEntries((menu? menu.items:[]).map(i=>[i.id,i]));
   return Object.entries(bag).map(([id,q])=>({id:+id, q, it:byId[+id]}));
@@ -411,7 +459,7 @@ function bagLines(){
 function renderBag(bump){
   const b = $("#bag"); if(!b) return;
   const lines = bagLines().filter(l=>l.it);
-  const n = lines.reduce((s,l)=>s+l.q,0), sum = lines.reduce((s,l)=>s+l.q*Number(l.it.price),0);
+  const n = lines.reduce((s,l)=>s+l.q,0), sum = lines.reduce((s,l)=>s+l.q*Number(l.it.price),0) - comboSave().save;
   b.classList.toggle("hide", !n || !!bagSheet);
   document.body.classList.toggle("hasbag", !!n);
   b.innerHTML = `<span class="n">${n}</span><span class="g">Мій кошик</span><span>${money(sum)}</span>`;
@@ -442,7 +490,9 @@ function drawBagSheet(){
     return `<div class="bl"><div class="th ${im?"":"none"}">${im?`<img src="${im.url}" alt="">`:esc(l.it.name.charAt(0).toUpperCase())}</div>
       <div class="nm"><b>${esc(l.it.name)}</b><span>${money(l.it.price)} × ${l.q}</span></div>
       <div class="st"><button data-m="${l.id}">−</button><b>${l.q}</b><button data-p="${l.id}">+</button></div></div>`;
-  }).join("") + `<div class="tot"><span style="color:var(--muted)">Разом</span><b>${money(sum)}</b></div>
+  }).join("") + (()=>{ const cs = comboSave(); if(!cs.k) return ""; sum -= cs.save;
+      return `<div class="bl cmb"><span>🎁 Комбо дня${cs.k>1?" × "+cs.k:""}</span><span>−${money(cs.save)}</span></div>`; })()
+    + `<div class="tot"><span style="color:var(--muted)">Разом</span><b>${money(sum)}</b></div>
     <div style="display:flex;gap:8px"><button class="btn2" data-clear style="flex:1">Очистити</button></div>
     <div class="hint">Це лише підрахунок для вас. Оплата - на касі в Небесній Коморі. Ціни оновлюються автоматично.</div>`;
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>bagAdd(+b.dataset.m,-1));
@@ -503,17 +553,18 @@ async function refresh(){
     const m=await rpc("nk_public_menu");
     const changed=[];
     if(menu) for(const it of m.items) if(prices[it.id]!==undefined && prices[it.id]!==Number(it.price)) changed.push(it.id);
-    const same = menu && JSON.stringify(menu.items)===JSON.stringify(m.items) && JSON.stringify(menu.duty)===JSON.stringify(m.duty) && menu.note===m.note;
+    const same = menu && JSON.stringify(menu.items)===JSON.stringify(m.items) && JSON.stringify(menu.duty)===JSON.stringify(m.duty) && menu.note===m.note
+                 && JSON.stringify(menu.combo||null)===JSON.stringify(m.combo||null);
     applyTheme(m.theme);
     menu=m; fromCache=false; lastOk=new Date();
     prices={}; m.items.forEach(it=>prices[it.id]=Number(it.price));
     store("nk_menu",{menu:m,at:lastOk.toISOString()});
-    if(!same){ renderDuty(); render(changed); }
+    if(!same){ renderDuty(); renderCombo(); render(changed); }
   }catch(e){
     console.warn("меню:",e);
     if(!menu){
       const c=load("nk_menu");
-      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderDuty(); render(); }
+      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderDuty(); renderCombo(); render(); }
       else $("#list").innerHTML=`<div class="empty">Не вдалося завантажити меню. Перевірте інтернет - спробую ще раз за кілька секунд.</div>`;
     } else fromCache=true;
   }

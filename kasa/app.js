@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.1";
+const APP_VERSION = "телефон 2.4";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -575,7 +575,7 @@ function renderCartSheet() {
         <div class="step"><button data-m="${esc(n)}">−</button><b>${l.qty}</b><button data-p="${esc(n)}">+</button></div>
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
-    <label class="f">Хто купує</label>
+    <label class="f">Касир</label>
     <select data-w><option value="">— оберіть —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
     ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
     <div style="margin-top:10px" class="seg">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
@@ -613,7 +613,7 @@ async function checkout(action) {
   if (busySell) return;
   const v = view();
   if (!Object.keys(POS.cart).length) return toast("Кошик порожній", "wrn");
-  if (!POS.worker || !v.wByName[POS.worker]) return toast("Оберіть, хто купує", "wrn");
+  if (!POS.worker || !v.wByName[POS.worker]) return toast("Оберіть касира", "wrn");
   const lines = Object.entries(POS.cart).map(([n, l]) => ({ item: n, qty: l.qty, price: l.price }));
   const gift = action === "Подарунок";
   const total = gift ? 0 : lines.reduce((s, l) => s + (POS.discount ? disc(l.price) : l.price) * l.qty, 0);
@@ -1069,7 +1069,7 @@ function renderMore() {
     <button data-a="money">${ICON.cash}Гроші<span class="lock">🔒 адмін</span></button>
     <button data-a="reports">${ICON.chart}Звіти<span class="lock">🔒 адмін</span></button>
     <button data-a="logs">${ICON.list}Архів<span class="lock">🔒 адмін</span></button>
-    <button data-a="top">${ICON.trophy}Топ покупців</button>
+    <button data-a="top">${ICON.trophy}Топ продавців</button>
     <button data-a="settings">${ICON.gear}Налаштування</button></div>
     <p class="muted" style="text-align:center;font-size:12px;margin-top:24px">${APP_VERSION}${lastError ? " · " + esc(lastError) : ""}</p>`;
   $$("[data-a]", $("#more-body")).forEach(b => b.onclick = () => ({ money: moneySheet, reports: reportsSheet, logs: logsSheet, top: topSheet, settings: settingsSheet })[b.dataset.a]());
@@ -1255,7 +1255,7 @@ async function logsSheet() {
 async function topSheet() {
   const now = new Date();
   const opts = Array.from({ length: 12 }, (_, k) => { const d = new Date(now.getFullYear(), now.getMonth() - k, 1); return [ymKey(d), `${MONTHS[d.getMonth()]} ${d.getFullYear()}`]; });
-  const s = sheet(`<h2>Топ покупців</h2><select data-m>${opts.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select><div data-b style="margin-top:10px"></div>`);
+  const s = sheet(`<h2>Топ продавців</h2><select data-m>${opts.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select><div data-b style="margin-top:10px"></div>`);
   const draw = async () => {
     const box = $("[data-b]", s.el); box.innerHTML = `<div class="empty"><span class="spin"></span></div>`;
     try {
@@ -1263,7 +1263,7 @@ async function topSheet() {
       const mx = Math.max(1, ...rows.map(r => num(r.total)));
       box.innerHTML = rows.length ? `<div class="card list" style="padding:2px 12px">${rows.map((r, i) => `<div class="it"><b style="width:26px">${["🥇", "🥈", "🥉"][i] || i + 1 + "."}</b>
         <div class="grow"><div class="ell" style="font-weight:600">${esc(r.worker)}</div><div style="background:var(--line);border-radius:4px;height:6px;margin-top:6px"><div class="bar" style="width:${num(r.total) / mx * 100}%"></div></div></div>
-        <div style="text-align:right"><b>${money(r.total)}</b><div class="muted" style="font-size:11px">${r.receipts} чеків</div></div></div>`).join("")}</div>` : `<div class="empty">Ще немає покупок</div>`;
+        <div style="text-align:right"><b>${money(r.total)}</b><div class="muted" style="font-size:11px">${r.receipts} чеків</div></div></div>`).join("")}</div>` : `<div class="empty">Цього місяця ще немає продажів</div>`;
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; }
   };
   $("[data-m]", s.el).onchange = draw; draw();
@@ -1478,6 +1478,14 @@ function init() {
   setInterval(() => { if (!document.hidden) syncOnce(); }, POLL_MS);
   renderHero(); FX.sync();
   if (S.session) showApp(); else showLogin();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
+  if ("serviceWorker" in navigator) {
+    // коли на GitHub з'явилась нова версія — один раз тихо перезавантажити сторінку
+    const had = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => {
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { }); });
+    }).catch(() => { });
+  }
 }
 init();

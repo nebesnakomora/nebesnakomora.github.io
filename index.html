@@ -29,7 +29,29 @@ header{padding:calc(22px + env(safe-area-inset-top)) 0 6px;display:flex;align-it
 .logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;
   background:linear-gradient(145deg,var(--hi),var(--card));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
   box-shadow:0 10px 30px -12px color-mix(in srgb,var(--accent) 45%,transparent)}
-.logo svg{width:36px;height:36px;animation:breathe 5s ease-in-out infinite}
+.logo svg,.logo img{width:36px;height:36px;object-fit:contain;animation:breathe 5s ease-in-out infinite}
+header{position:relative}
+header .art{position:absolute;right:calc(-1*var(--pad));top:0;bottom:-6px;width:min(640px,100vw);background-repeat:no-repeat;background-size:auto 100%;
+  background-position:right top;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%);mask-image:linear-gradient(90deg,transparent,#000 50%);opacity:.95}
+header>*:not(.art){position:relative;z-index:1}
+/* картка товару */
+.card{cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.97)}
+.pop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.pop.on{opacity:1}
+.pop .sh{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.pop.on .sh{transform:none}
+.pop .big{aspect-ratio:1/.8;border-radius:18px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.pop .big img{width:92%;height:92%;object-fit:contain}
+.pop .big.none{background:var(--hi);font:700 80px "Cormorant Garamond",serif;color:color-mix(in srgb,var(--accent) 70%,var(--text))}
+.pop h3{font:700 28px/1.1 "Cormorant Garamond",serif;margin:14px 0 4px}
+.pop .cat{color:var(--muted);font-size:13px}
+.pop .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.pop .price{font-size:22px;padding:8px 14px}
+.pop .ok{color:var(--accent);font-weight:700;font-size:14px}
+.pop .x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--hi);color:var(--muted)}
+.pop .sh{position:relative}
 @keyframes breathe{50%{transform:scale(1.05)}}
 h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.2px}
 .sub{color:var(--muted);font-size:13px;margin-top:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -129,7 +151,8 @@ main,header,.duty{position:relative;z-index:2}
 <canvas id="snow"></canvas>
 <div class="wrap">
   <header>
-    <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="door"><rect width="100" height="100" fill="#fff"/>
+    <div class="art" id="art"></div>
+    <div class="logo" id="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="door"><rect width="100" height="100" fill="#fff"/>
       <rect x="41.5" y="57.5" width="17" height="18" fill="#000"/><circle cx="50" cy="57.5" r="8.5" fill="#000"/></mask></defs>
       <g fill="var(--accent)" mask="url(#door)"><circle cx="30" cy="56.5" r="17"/><circle cx="50" cy="42" r="24"/><circle cx="71" cy="57.5" r="16"/>
       <rect x="13" y="53" width="74" height="21.5" rx="10.5"/></g><circle cx="55" cy="66.5" r="1.6" fill="var(--accent)"/></svg></div>
@@ -200,6 +223,13 @@ function applyTheme(key){
   document.documentElement.style.colorScheme = key==="light" ? "light" : "dark";
   if(window.tg){ try{ tg.setHeaderColor(theme.bg); tg.setBackgroundColor(theme.bg); }catch(e){} }
   store("nk_theme", key);
+  const fest = ["christmas","nicholas","easter","trinity","independence"].includes(key);
+  const art = document.getElementById("art"), lg = document.getElementById("logo");
+  if(art) art.style.backgroundImage = fest ? `url(kasa/fest/${key}_header.png)` : "none";
+  if(lg){
+    if(!lg.dataset.svg) lg.dataset.svg = lg.innerHTML;
+    lg.innerHTML = fest ? `<img src="kasa/fest/${key}_logo.png" alt="">` : lg.dataset.svg;
+  }
 }
 
 /* ---------- Телеграм ---------- */
@@ -297,7 +327,7 @@ function cardHTML(it, delay){
   const inner = it.img
     ? `<img alt="" data-id="${it.id}" ${im&&im.ver===it.img?`src="${im.url}" class="in"`:""}>`
     : `<span class="mono">${esc(it.name.trim().charAt(0).toUpperCase())}</span>`;
-  return `<div class="card" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}</div>
+  return `<div class="card" data-id="${it.id}" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}</div>
     <div class="info"><div class="name">${esc(it.name)}</div><div class="price" data-id="${it.id}">${money(it.price)}</div></div></div>`;
 }
 function render(changed){
@@ -316,9 +346,26 @@ function render(changed){
     const s=document.getElementById(c.dataset.t); if(s) window.scrollTo({top:s.getBoundingClientRect().top+scrollY-118,behavior:"smooth"});
   });
   sections=[...list.querySelectorAll("section")];
+  list.querySelectorAll(".card").forEach(c=>c.onclick=()=>openItem(+c.dataset.id));
   spy();
   (changed||[]).forEach(id=>{ const p=list.querySelector(`.price[data-id="${id}"]`); if(p){ p.classList.add("bump"); } });
   loadImages();
+}
+function openItem(id){
+  const it = menu && menu.items.find(x=>x.id===id); if(!it) return;
+  const im = imgs[id];
+  const el = document.createElement("div");
+  el.className = "pop";
+  el.innerHTML = `<div class="sh"><button class="x" aria-label="Закрити">✕</button>
+    <div class="big ${im?"":"none"}">${im?`<img src="${im.url}" alt="">`:esc(it.name.trim().charAt(0).toUpperCase())}</div>
+    <h3>${esc(it.name)}</h3><div class="cat">${esc(it.category||"")}</div>
+    <div class="row"><span class="price">${money(it.price)}</span><span class="ok">● є в наявності</span></div></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add("on"));
+  const close=()=>{ el.classList.remove("on"); setTimeout(()=>el.remove(),300); };
+  el.onclick=e=>{ if(e.target===el) close(); };
+  el.querySelector(".x").onclick=close;
+  if(tg && tg.HapticFeedback){ try{ tg.HapticFeedback.impactOccurred("light"); }catch(e){} }
 }
 function spy(){
   if(!sections.length) return;

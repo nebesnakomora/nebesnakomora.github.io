@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.2";
+const APP_VERSION = "телефон 2.3";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -575,7 +575,7 @@ function renderCartSheet() {
         <div class="step"><button data-m="${esc(n)}">−</button><b>${l.qty}</b><button data-p="${esc(n)}">+</button></div>
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
-    <label class="f">Хто купує</label>
+    <label class="f">Касир</label>
     <select data-w><option value="">— оберіть —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
     ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
     <div style="margin-top:10px" class="seg">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
@@ -613,7 +613,7 @@ async function checkout(action) {
   if (busySell) return;
   const v = view();
   if (!Object.keys(POS.cart).length) return toast("Кошик порожній", "wrn");
-  if (!POS.worker || !v.wByName[POS.worker]) return toast("Оберіть, хто купує", "wrn");
+  if (!POS.worker || !v.wByName[POS.worker]) return toast("Оберіть касира", "wrn");
   const lines = Object.entries(POS.cart).map(([n, l]) => ({ item: n, qty: l.qty, price: l.price }));
   const gift = action === "Подарунок";
   const total = gift ? 0 : lines.reduce((s, l) => s + (POS.discount ? disc(l.price) : l.price) * l.qty, 0);

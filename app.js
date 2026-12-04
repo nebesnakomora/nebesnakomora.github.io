@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.3";
+const APP_VERSION = "телефон 2.4";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1478,6 +1478,14 @@ function init() {
   setInterval(() => { if (!document.hidden) syncOnce(); }, POLL_MS);
   renderHero(); FX.sync();
   if (S.session) showApp(); else showLogin();
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
+  if ("serviceWorker" in navigator) {
+    // коли на GitHub з'явилась нова версія — один раз тихо перезавантажити сторінку
+    const had = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => {
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => { }); });
+    }).catch(() => { });
+  }
 }
 init();

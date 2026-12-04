@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 1.2";
+const APP_VERSION = "телефон 1.3";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1025,13 +1025,10 @@ async function moneySheet() {
   let sm = null;
   try { sm = await rpc("nk_money_summary", {}, { admin: true }); } catch (e) { }
   const f = k => num(sm && sm[k]);
-  const known = sm && sm.cash != null;
   const s = sheet(`<h2>Гроші</h2><div class="kpis">
-    <div class="kpi"><small>У КАСІ РАЗОМ</small><b>${money(d.balance)}</b><span>готівка + картка</span></div>
+    <div class="kpi"><small>У КАСІ</small><b>${money(d.balance)}</b><span>${sm && sm.checked_at ? `звірка ${fmtDate(new Date(sm.checked_at))}: ${Math.abs(f("check_diff")) < 0.005 ? "збіглося" : (f("check_diff") > 0 ? "більше на " : "менше на ") + money(Math.abs(f("check_diff")))}` : "готівка + картка"}</span></div>
     <div class="kpi" data-mp style="cursor:pointer"><small>ПРИБУТОК МІСЯЦЯ</small><b>•••</b><span>натисніть, щоб побачити</span></div>
-    <div class="kpi"><small>ГОТІВКА</small><b>${known ? money(f("cash")) : "?"}</b><span>${known ? "звірено " + fmtDate(new Date(sm.checked_at)) : sm ? "зробіть «Звірку каси»" : "запустіть 09_groshi.sql"}</span></div>
-    <div class="kpi"><small>НА КАРТЦІ</small><b>${known ? money(f("card")) : "?"}</b><span>&nbsp;</span></div>
-    <div class="kpi"><small>ТОВАР НА СКЛАДІ</small><b>${sm ? money(f("goods_cost")) : "—"}</b><span>${sm ? `за закупом · ${f("goods_count")} шт` : ""}</span></div>
+    <div class="kpi"><small>ТОВАР НА СКЛАДІ</small><b>${sm ? money(f("goods_cost")) : "—"}</b><span>${sm ? `за закупом · ${f("goods_count")} шт` : "запустіть 10_odyn_rakhunok.sql"}</span></div>
     <div class="kpi"><small>БОРГИ</small><b>${sm ? money(f("debts")) : "—"}</b><span>${sm ? f("debtors") + " людей" : ""}</span></div></div>
     ${sm ? `<div class="card" style="text-align:center"><div class="muted" style="font-size:12px;letter-spacing:.06em">РАЗОМ: КАСА + ТОВАР</div>
       <div style="font-size:30px;font-weight:800;color:var(--accent)">${money(f("total") + f("goods_cost"))}</div>
@@ -1042,35 +1039,29 @@ async function moneySheet() {
     <button data-a="annul">${ICON.x}Анулювати прибуток місяця</button><button data-a="close">${ICON.lock}Закрити місяць</button></div>`);
   $("[data-mp]", s.el).onclick = e => { e.currentTarget.querySelector("b").textContent = money(d.month_profit); e.currentTarget.querySelector("span").textContent = d.month || ""; };
   const cashOp = (kind) => {
-    let method = "Готівка";
     const c = sheet(`<h2>${kind === "expense" ? "Взяти на закупи" : "Повернути решту"}</h2>
       <label class="f">Сума, ₴</label><input data-a inputmode="decimal">
-      <label class="f">${kind === "expense" ? "Звідки взяли" : "Куди повернули"}</label>
-      <div class="seg">${["Готівка", "Картка"].map(m => `<button data-m="${m}" class="${m === method ? "on" : ""}">${m}</button>`).join("")}</div>
       <label class="f">Коментар</label><input data-c placeholder="${kind === "expense" ? "Закупи" : "Залишок"}">
       <button class="btn pri full" style="margin-top:14px" data-go>Провести</button>`);
-    $$("[data-m]", c.el).forEach(b => b.onclick = () => { method = b.dataset.m; $$("[data-m]", c.el).forEach(x => x.classList.toggle("on", x === b)); });
     $("[data-go]", c.el).onclick = async () => {
       const x = Number($("[data-a]", c.el).value.replace(",", ".")); if (!(x > 0)) return toast("Вкажіть суму", "wrn");
       c.close(); s.close();
-      if (await adminCall("nk_cash", { p_at: nowIso(), p_kind: kind, p_amount: x, p_comment: $("[data-c]", c.el).value.trim(), p_method: method }, "Лише адміністратор.")) { pulseBalance(); toast("Записано"); }
+      if (await adminCall("nk_cash", { p_at: nowIso(), p_kind: kind, p_amount: x, p_comment: $("[data-c]", c.el).value.trim() }, "Лише адміністратор.")) { pulseBalance(); toast("Записано"); }
     };
   };
   const check = () => {
-    const c = sheet(`<h2>Звірка каси</h2><p class="muted" style="margin-top:0;font-size:13px">Перерахуйте готівку і гляньте залишок на картці. Далі програма сама вестиме обидві суми.</p>
-      <label class="f">Готівки в касі зараз, ₴</label><input data-cash inputmode="decimal">
-      <label class="f">На картці зараз, ₴</label><input data-card inputmode="decimal">
-      <div class="muted" data-info style="font-size:13px;margin-top:8px">За програмою разом: ${money(d.balance)}</div>
+    const c = sheet(`<h2>Звірка каси</h2><p class="muted" style="margin-top:0;font-size:13px">Порахуйте готівку і додайте залишок на картці — одна загальна сума.</p>
+      <label class="f">Усього грошей зараз, ₴</label><input data-sum inputmode="decimal">
+      <div class="muted" data-info style="font-size:13px;margin-top:8px">За програмою: ${money(d.balance)}</div>
       <button class="btn pri full" style="margin-top:14px" data-go>Зберегти звірку</button>`);
-    const val = sel => Number(($(sel, c.el).value || "").replace(",", "."));
-    const upd = () => { const t = (val("[data-cash]") || 0) + (val("[data-card]") || 0), df = t - num(d.balance);
-      $("[data-info]", c.el).textContent = `За програмою: ${money(d.balance)} · ви вказали ${money(t)}` + (Math.abs(df) < 0.005 ? "" : ` · ${df > 0 ? "більше" : "менше"} на ${money(Math.abs(df))}`); };
-    $("[data-cash]", c.el).oninput = upd; $("[data-card]", c.el).oninput = upd;
+    const val = () => Number(($("[data-sum]", c.el).value || "").replace(",", "."));
+    $("[data-sum]", c.el).oninput = () => { const df = (val() || 0) - num(d.balance);
+      $("[data-info]", c.el).textContent = `За програмою: ${money(d.balance)}` + (Math.abs(df) < 0.005 ? "" : ` · ${df > 0 ? "більше" : "менше"} на ${money(Math.abs(df))}`); };
     $("[data-go]", c.el).onclick = async () => {
-      const a = val("[data-cash]"), b = val("[data-card]");
-      if (!(a >= 0) || !(b >= 0) || $("[data-cash]", c.el).value === "" || $("[data-card]", c.el).value === "") return toast("Впишіть обидві суми (0, якщо порожньо)", "wrn");
+      const a = val();
+      if ($("[data-sum]", c.el).value === "" || !(a >= 0)) return toast("Впишіть суму", "wrn");
       c.close(); s.close();
-      const r = await adminCall("nk_cash_check", { p_cash: a, p_card: b }, "Лише адміністратор.");
+      const r = await adminCall("nk_cash_count", { p_amount: a }, "Лише адміністратор.");
       if (r) { const df = num(r.diff); toast(Math.abs(df) < 0.005 ? "Звірено — збігається з програмою" : `Звірено. Різниця: ${df > 0 ? "+" : "−"}${money(Math.abs(df))} (записано в архів)`, Math.abs(df) < 0.005 ? "" : "wrn"); }
     };
   };

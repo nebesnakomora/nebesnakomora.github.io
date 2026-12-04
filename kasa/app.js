@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 1.0";
+const APP_VERSION = "телефон 1.1";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -433,7 +433,8 @@ function renderAll() {
 /* ============================================================ КАСА */
 const POS = { category: null, query: "", cart: load("nk_cart", {}), worker: load("nk_last_worker", ""), method: "Готівка", discount: false };
 function saveCart() { save("nk_cart", POS.cart); }
-function catCount(v, name) { return v.items.filter(i => i.category === name).length; }
+const inStock = i => i.unlimited || num(i.stock) > 0;          // у касі показуємо лише те, що є в наявності
+function catCount(v, name) { return v.items.filter(i => i.category === name && inStock(i)).length; }
 function renderPos() {
   const v = view();
   const chips = [`<button class="chip ${POS.category === null && !POS.query ? "on" : ""}" data-c="">⌂ Головна</button>`]
@@ -447,11 +448,11 @@ function renderPos() {
       const src = c.image_ver ? imgSrc(["category", c.id, c.image_ver]) : "";
       return `<button class="cat" data-c="${esc(c.name)}">${c.image_ver ? `<img data-k="${esc(imgKey(["category", c.id, c.image_ver]))}" ${src ? `src="${src}"` : ""} alt="" onerror="this.remove()">` : ""}
         <div><b>${esc(c.name)}</b><small>${catCount(v, c.name)} тов.</small></div></button>`;
-    }).join("")}<button class="cat all" data-c="__all"><div><b>Усі товари</b><small>${v.items.length} тов.</small></div></button></div>`;
+    }).join("")}<button class="cat all" data-c="__all"><div><b>Усі товари</b><small>${v.items.filter(inStock).length} тов.</small></div></button></div>`;
     $$(".cat", box).forEach(b => b.onclick = () => { POS.category = b.dataset.c; renderPos(); window.scrollTo({ top: 0 }); });
     return;
   }
-  let list = v.items;
+  let list = v.items.filter(inStock);
   if (q) list = list.filter(i => norm(i.name).includes(q) || (i.barcode && i.barcode === POS.query.trim()));
   else if (POS.category !== "__all") list = list.filter(i => i.category === POS.category);
   if (!list.length) { box.innerHTML = `<div class="empty">${q ? "Нічого не знайдено" : "У цій категорії порожньо"}</div>`; return; }

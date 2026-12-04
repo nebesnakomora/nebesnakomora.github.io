@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.9";
+const APP_VERSION = "телефон 3.1";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -544,8 +544,29 @@ function qtyPicker(name) {
   $("[data-ok]", s.el).onclick = () => { const v = parseInt($("[data-own]", s.el).value, 10); if (v > 0) set(v); };
   const rm = $("[data-rm]", s.el); if (rm) rm.onclick = () => set(0);
 }
+/* «Комбо дня»: акційний товар + товар-пара за однією ціною (товар-пара - за своєю ціною, акційний - за рештою) */
+function comboNow(dash) {
+  const c = (dash || {}).combo;
+  if (!c || !c.a || !c.b) return null;
+  const d = new Date(), today = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  return String(c.until || "") >= today ? c : null;
+}
+function priceLines(cart, combo) {
+  const a = combo && combo.a, b = combo && combo.b;
+  const k = combo && cart[a] && cart[b] ? Math.min(cart[a].qty, cart[b].qty) : 0;
+  const out = [];
+  for (const [name, l] of Object.entries(cart)) {
+    if (k && (name === a || name === b)) {
+      const unit = name === b ? cart[b].price : Math.max(0, num(combo.price) - cart[b].price);
+      out.push({ item: name, qty: k, price: Math.round(unit * 100) / 100, combo: true });
+      if (l.qty > k) out.push({ item: name, qty: l.qty - k, price: l.price });
+    } else out.push({ item: name, qty: l.qty, price: l.price });
+  }
+  return { lines: out, k };
+}
+const lineSum = (l, discount) => (l.combo || !discount ? l.price : disc(l.price)) * l.qty;
 function cartTotal() {
-  return Object.values(POS.cart).reduce((s, l) => s + (POS.discount ? disc(l.price) : l.price) * l.qty, 0);
+  return priceLines(POS.cart, comboNow(view().dash)).lines.reduce((s, l) => s + lineSum(l, POS.discount), 0);
 }
 function renderCartBar() {
   const n = Object.values(POS.cart).reduce((s, l) => s + l.qty, 0);
@@ -575,6 +596,7 @@ function renderCartSheet() {
         <div class="step"><button data-m="${esc(n)}">−</button><b>${l.qty}</b><button data-p="${esc(n)}">+</button></div>
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
+    ${comboNote(v)}
     <label class="f">Касир</label>
     <select data-w><option value="">- оберіть -</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
     ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
@@ -593,6 +615,21 @@ function renderCartSheet() {
   $("[data-sell]", el).onclick = () => checkout("Продаж");
   $("[data-debt]", el).onclick = () => checkout("Борг");
   $("[data-gift]", el).onclick = () => checkout("Подарунок");
+}
+function comboNote(v) {
+  const c = comboNow(v.dash);
+  if (!c) return "";
+  const { lines, k } = priceLines(POS.cart, c);
+  if (k) {
+    const plain = priceLines(POS.cart, null).lines.reduce((s, l) => s + lineSum(l, POS.discount), 0);
+    const now = lines.reduce((s, l) => s + lineSum(l, POS.discount), 0);
+    return `<div class="debtinfo" style="color:var(--accent)">🎁 Комбо дня: ${esc(c.a)} + ${esc(c.b)}${k > 1 ? " × " + k : ""} - економія ${short(plain - now)} ₴${POS.discount ? " (15% на пару не діє)" : ""}</div>`;
+  }
+  if (!!POS.cart[c.a] !== !!POS.cart[c.b]) {
+    const other = POS.cart[c.a] ? c.b : c.a;
+    return `<div class="debtinfo" style="color:var(--accent)">🎁 Комбо дня: додайте «${esc(other)}» - разом ${short(c.price)} ₴</div>`;
+  }
+  return "";
 }
 function recentBuyers(v) {
   return (load("nk_recent_buyers", []) || []).filter(n => v.wByName[n]).slice(0, 8);
@@ -614,9 +651,9 @@ async function checkout(action) {
   const v = view();
   if (!Object.keys(POS.cart).length) return toast("Кошик порожній", "wrn");
   if (!POS.worker || !v.wByName[POS.worker]) return toast("Оберіть касира", "wrn");
-  const lines = Object.entries(POS.cart).map(([n, l]) => ({ item: n, qty: l.qty, price: l.price }));
   const gift = action === "Подарунок";
-  const total = gift ? 0 : lines.reduce((s, l) => s + (POS.discount ? disc(l.price) : l.price) * l.qty, 0);
+  const lines = priceLines(POS.cart, gift ? null : comboNow(v.dash)).lines;
+  const total = gift ? 0 : lines.reduce((s, l) => s + lineSum(l, POS.discount), 0);
   const buy = lines.reduce((s, l) => s + num((v.byName[l.item] || {}).buy_price) * l.qty, 0);
   let admin = false;
   if (action === "Борг") {
@@ -629,7 +666,7 @@ async function checkout(action) {
     }
   }
   const effect = {
-    stock: Object.fromEntries(lines.filter(l => !(v.byName[l.item] || {}).unlimited).map(l => [l.item, -l.qty])),
+    stock: lines.filter(l => !(v.byName[l.item] || {}).unlimited).reduce((o, l) => (o[l.item] = (o[l.item] || 0) - l.qty, o), {}),
     today_revenue: gift ? 0 : total, today_profit: total - buy, month_profit: total - buy, today_receipts: gift ? 0 : 1
   };
   if (action === "Продаж") effect.balance = total;
@@ -874,9 +911,10 @@ function itemsMenu() {
     <button data-a="cats">${ICON.tag}Категорії</button>
     <button data-a="inv">${ICON.clip}Інвентаризація</button>
     <button data-a="prices">${ICON.percent}Змінити ціни</button>
+    <button data-a="combo">${ICON.tag}Комбо дня</button>
     <button data-a="order">${ICON.sort}Порядок товарів</button>
     <button data-a="post">${ICON.send}Надходження → у канал</button></div>`);
-  $$("[data-a]", s.el).forEach(b => b.onclick = () => { s.close(); ({ cats: categoriesSheet, inv: inventorySheet, prices: pricesSheet, order: orderSheet, post: postArrivals })[b.dataset.a](); });
+  $$("[data-a]", s.el).forEach(b => b.onclick = () => { s.close(); ({ cats: categoriesSheet, inv: inventorySheet, prices: pricesSheet, combo: comboSheet, order: orderSheet, post: postArrivals })[b.dataset.a](); });
 }
 function categoriesSheet() {
   const s = sheet(`<h2>Категорії</h2><div data-l></div><div class="row" style="margin-top:12px"><input data-new placeholder="Нова категорія"><button class="btn pri" data-add>Додати</button></div>`);
@@ -1034,12 +1072,15 @@ function statusText(opened, duty) {
 async function postStatus(opened) {
   if (!online) return toast("Для цього потрібен інтернет", "wrn");
   if (!await askWorker("Пост у канал - підтвердіть паролем працівника.")) return;
-  const s = sheet(`<h2>Пост у канал: НК ${opened ? "відчинилась" : "зачинилась"}</h2>
+  postDialog(`Пост у канал: НК ${opened ? "відчинилась" : "зачинилась"}`, statusText(opened, D.duty));
+}
+function postDialog(title, text) {
+  const s = sheet(`<h2>${esc(title)}</h2>
     <p class="muted" style="margin-top:0;font-size:13px">Перший рядок буде жирним. Під постом - кнопка «📋 Відкрити меню».</p>
-    <textarea data-t rows="8">${esc(statusText(opened, D.duty))}</textarea>
+    <textarea data-t rows="8">${esc(text)}</textarea>
     <button class="btn pri full" style="margin-top:14px" data-go>Надіслати в канал</button>`);
   $("[data-go]", s.el).onclick = async () => {
-    const raw = $("[data-t]", s.el).value.trim();
+    const raw = $("textarea[data-t]", s.el).value.trim();
     if (!raw) return toast("Порожній пост", "wrn");
     s.close();
     const H = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1057,6 +1098,52 @@ async function postStatus(opened) {
       toast(/nk_tg_say/.test(e.text || "") ? "Спершу запустіть 12_vidchyneno.sql у Supabase" : (e.text || "Немає інтернету"), "dan");
     }
   };
+}
+function comboText(c) {
+  return [`🎁 Комбо дня в Небесній Коморі!`, "", `${c.a} + ${c.b} = ${short(c.price)} ₴`, "", "Діє до кінця дня. Заходьте! 👇"].join("\n");
+}
+function comboSheet() {
+  if (!online) return toast("Для цього потрібен інтернет", "wrn");
+  const cur = comboNow(view().dash);
+  const items = D.items.filter(i => i.price > 0).sort((x, y) => x.name.localeCompare(y.name, "uk"));
+  const opts = sel => `<option value="">- оберіть -</option>` + items.map(i => `<option value="${i.id}" ${sel === i.id ? "selected" : ""}>${esc(i.name)} · ${short(i.price)} ₴</option>`).join("");
+  const s = sheet(`<h2>Комбо дня</h2>
+    <p class="muted" style="margin-top:0;font-size:13px">Акційний товар разом із товаром-парою коштують одну ціну. Діє до кінця дня. Зі знижкою 15% не поєднується.</p>
+    <label class="f">Акційний товар</label><select data-a>${opts(cur ? cur.a_id : null)}</select>
+    <label class="f">Разом із товаром</label><select data-b>${opts(cur ? cur.b_id : null)}</select>
+    <label class="f">Ціна за пару, ₴</label><input data-p inputmode="decimal" value="${cur ? short(cur.price) : ""}">
+    <div class="muted" data-info style="font-size:13px;margin-top:8px"></div>
+    <button class="btn pri full" style="margin-top:14px" data-post>Зберегти і написати в канал</button>
+    <div class="acts"><button class="btn grow" data-save>Лише зберегти</button>${cur ? `<button class="btn dan grow" data-off>Вимкнути комбо</button>` : ""}</div>`);
+  const byId = Object.fromEntries(items.map(i => [String(i.id), i]));
+  const val = () => Number(($("[data-p]", s.el).value || "").replace(",", ".").replace(/\s/g, ""));
+  const upd = () => {
+    const a = byId[$("[data-a]", s.el).value], b = byId[$("[data-b]", s.el).value];
+    const info = $("[data-info]", s.el);
+    if (!a || !b) { info.textContent = "Оберіть обидва товари."; return; }
+    const full = a.price + b.price, p = val();
+    info.textContent = p > 0 ? `Окремо: ${short(full)} ₴ · за комбо: ${short(p)} ₴ · економія ${short(full - p)} ₴` : `Окремо: ${short(full)} ₴. Впишіть ціну за пару - меншу за цю.`;
+  };
+  $("[data-a]", s.el).onchange = upd; $("[data-b]", s.el).onchange = upd; $("[data-p]", s.el).oninput = upd; upd();
+  const go = async what => {
+    let params;
+    if (what === "off") params = { p_a: null, p_b: null, p_price: null };
+    else {
+      const a = +$("[data-a]", s.el).value, b = +$("[data-b]", s.el).value, p = val();
+      if (!a || !b) return toast("Оберіть обидва товари", "wrn");
+      if (!(p > 0)) return toast("Впишіть ціну за пару", "wrn");
+      params = { p_a: a, p_b: b, p_price: p };
+    }
+    s.close();
+    const r = await workerCall("nk_set_combo", params, "Комбо дня - підтвердіть паролем працівника.");
+    if (!r) return;
+    if (what === "off") return toast("Комбо вимкнено");
+    toast("Комбо дня збережено - діє до кінця дня");
+    if (what === "post" && r.combo) postDialog("Пост у канал: комбо дня", comboText(r.combo));
+  };
+  $("[data-post]", s.el).onclick = () => go("post");
+  $("[data-save]", s.el).onclick = () => go("save");
+  const off = $("[data-off]", s.el); if (off) off.onclick = () => go("off");
 }
 
 /* ============================================================ БОРГИ */
@@ -1329,6 +1416,7 @@ function settingsSheet() {
     <button data-a="duty">${ICON.clip}Графік чергувань у меню<span class="lock">🔒 адмін</span></button>
     <button data-a="open">${ICON.send}НК відчинилась → у канал</button>
     <button data-a="close">${ICON.send}НК зачинилась → у канал</button>
+    <button data-a="combo">${ICON.tag}Комбо дня</button>
     <button data-a="menu">${ICON.send}Відкрити меню для семінаристів</button>
     <button data-a="sync">${ICON.sync}Оновити дані зараз</button>
     <button data-a="out" style="color:var(--danger)">${ICON.out}Вийти</button></div>
@@ -1347,6 +1435,7 @@ function settingsSheet() {
     if (a === "apass") changePass(true);
     if (a === "duty") { s.close(); dutySheet(); }
     if (a === "open" || a === "close") { s.close(); postStatus(a === "open"); }
+    if (a === "combo") { s.close(); comboSheet(); }
     if (a === "menu") window.open(MENU_BOT_LINK, "_blank");
     if (a === "sync") { s.close(); D.version = -1; await syncOnce(true); toast(online ? "Оновлено" : "Немає інтернету", online ? "" : "wrn"); }
     if (a === "out") {

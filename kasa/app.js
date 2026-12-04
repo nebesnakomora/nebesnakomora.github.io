@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.4";
+const APP_VERSION = "телефон 2.5";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -799,7 +799,7 @@ function editItem(id) {
   if (redo) redo.onclick = async () => {
     s.close();
     try { await run("nk_set_image", { p_kind: "item_cut", p_ref_id: id, p_data: null }, {}); await syncOnce(true);
-      toast("Фото обробиться заново, коли на ноуті відкрита каса"); } catch (e) { toast(e.text || e.message, "dan"); }
+      toast("Фото обробиться заново за хвилину-дві (на ноуті має бути відкрита каса)"); } catch (e) { toast(e.text || e.message, "dan"); }
   };
   $$("[data-shop]", s.el).forEach(a => a.onclick = e => {
     e.preventDefault();
@@ -1214,7 +1214,7 @@ async function logsSheet() {
   if (!await askAdmin("Архів доступний лише адміністратору.")) return;
   const TYPES = [["Усе", () => true], ["Продажі", a => a.startsWith("Продаж")], ["Борги", a => a.startsWith("Борг")],
   ["Погашення", a => a === "Погашення боргу"], ["Прихід", a => a.startsWith("Прихід")], ["Списання", a => a.startsWith("Списання") || a.startsWith("Подарунок")],
-  ["Каса", a => /Витрата|Повернення залишку|Анулювання|Звірка/.test(a)], ["Скасування", a => a.includes("скасування")]];
+  ["Закупи", a => /^Витрата на закупи|^Повернення залишку/.test(a)], ["Скасування", a => a.includes("скасування")]];
   const s = sheet(`<h2>Архів</h2><div class="row">${periodSelect("Сьогодні")}<select data-t>${TYPES.map(([n]) => `<option>${n}</option>`).join("")}</select></div>
     <div data-b style="margin-top:10px"></div>`);
   const draw = async () => {
@@ -1239,7 +1239,7 @@ async function logsSheet() {
       const r0 = g.rows[0], t = new Date(r0.at), total = g.rows.reduce((s, l) => s + num(l.total), 0);
       const sale = /^(Продаж|Борг|Подарунок)/.test(r0.action) && !r0.action.includes("скасування");
       const cx = g.rows.every(l => l.cancelled);
-      return `<div class="receipt ${cx ? "cx" : ""}"><div class="h"><span>${fmtDate(t)} ${fmtTime(t)} · ${esc(r0.action)}${r0.payment_method && r0.payment_method !== "-" ? " · " + esc(r0.payment_method) : ""}</span><span>${esc(r0.worker || "")}</span></div>
+      return `<div class="receipt ${cx ? "cx" : ""}"><div class="h"><span>${fmtDate(t)} ${fmtTime(t)} · ${esc(r0.action)}${r0.payment_method && r0.payment_method !== "-" && !/^(Витрата на закупи|Повернення залишку)/.test(r0.action) ? " · " + esc(r0.payment_method) : ""}</span><span>${esc(r0.worker || "")}</span></div>
         ${g.rows.map(l => `<div class="row" style="font-size:13.5px;padding:2px 0"><span class="grow ell">${l.item && l.item !== "-" ? esc(l.item) : ""}${l.qty ? ` × ${l.qty}` : ""}${l.comment ? ` <span class="muted">${l.item && l.item !== "-" ? "· " : ""}${esc(l.comment)}</span>` : ""}</span><b>${short(l.total)}</b></div>`).join("")}
         <div class="row" style="font-size:12px;margin-top:2px"><span class="grow muted">${g.rows.length > 1 ? "разом " + money(total) : ""}</span>
         ${sale && !cx && r0.receipt_id ? `<button class="btn sm dan" data-cx="${esc(r0.receipt_id)}">Скасувати чек</button>` : ""}</div></div>`;

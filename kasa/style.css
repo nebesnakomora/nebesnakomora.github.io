@@ -36,7 +36,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
 
 /* ---------- шапка ---------- */
 header{position:sticky;top:0;z-index:20;padding:calc(10px + var(--top)) 14px 10px;display:flex;align-items:center;gap:10px;
-  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 header .logo{width:38px;height:38px;border-radius:12px;margin:0}
 header .logo svg{width:26px;height:26px}
@@ -57,8 +57,8 @@ main{padding:12px 14px calc(96px + var(--bot))}
 
 /* ---------- нижнє меню ---------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;
-  padding:6px 6px calc(6px + var(--bot));background:color-mix(in srgb,var(--panel) 92%,transparent);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+  padding:6px 6px calc(6px + var(--bot));background:color-mix(in srgb,var(--panel) 97%,transparent);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-top:1px solid var(--line)}
 nav.tabs button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;
   font-size:11px;font-weight:600;padding:6px 2px;border-radius:12px}
 nav.tabs button svg{width:22px;height:22px}
@@ -274,7 +274,7 @@ nav.tabs button.on svg{transform:translateY(-1px) scale(1.08)}
 .qgrid button:active{background:var(--accent);color:var(--onaccent)}
 
 /* аркуші: розмитий фон */
-.scrim{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.scrim{backdrop-filter:none;-webkit-backdrop-filter:none}
 .btn{transition:transform .12s,filter .2s}
 .btn:active{transform:scale(.97)}
 .btn.pri{box-shadow:0 10px 26px -12px color-mix(in srgb,var(--accent) 80%,transparent)}

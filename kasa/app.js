@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 2.5";
+const APP_VERSION = "телефон 2.7";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -718,7 +718,7 @@ async function photoFromFile(file) {
 }
 async function setItemPhoto(id, b64) {
   const r = await workerCall("nk_set_image", { p_kind: "item", p_ref_id: id, p_data: b64 }, "Щоб змінити фото товару, введіть пароль працівника.");
-  if (r) toast(b64 ? "Фото оновлено — за хвилинку стане «на білому» (якщо на ноуті відкрита каса)" : "Фото прибрано");
+  if (r) toast(b64 ? "Фото оновлено" : "Фото прибрано");
   return r;
 }
 function editItem(id) {
@@ -730,7 +730,7 @@ function editItem(id) {
       <button class="btn sm full" data-cambtn>📷 Сфотографувати</button>
       <button class="btn sm full" style="margin-top:6px" data-galbtn>🖼 З галереї</button>
       <button class="btn sm full" style="margin-top:6px" data-paste>📋 Вставити скопійоване</button>
-      ${picFor(it) ? `<div class="row" style="margin-top:6px"><button class="btn sm grow" data-redo>Обробити заново</button><button class="btn sm dan" data-rm>Прибрати</button></div>` : ""}
+      ${picFor(it) ? `<button class="btn sm dan full" style="margin-top:6px" data-rm>Прибрати фото</button>` : ""}
       </div></div>
       <div class="muted" style="font-size:12px;margin-top:8px">Знайти фото: ${PHOTO_SHOPS.map(([n]) => `<a href="#" data-shop="${n}" class="accent">${n}</a>`).join(" · ")}</div>` : ""}
     <label class="f">Назва</label><input data-f="name" value="${esc(it ? it.name : "")}">
@@ -1008,6 +1008,55 @@ async function postArrivals() {
   };
 }
 
+/* ---------- пост «НК відчинилась / зачинилась» ---------- */
+function statusText(opened, duty) {
+  const today = (new Date().getDay() + 6) % 7, by = {};
+  (duty || []).forEach(d => { if (d && Number.isInteger(d.day)) by[d.day] = d; });
+  if (opened) {
+    const d = by[today] || {}, pp = dutyPeople(d).filter(p => p.name || p.phone);
+    const out = ["🔓 Небесна Комора відчинена!", ""];
+    if (pp.length) out.push((pp.length > 1 ? "Сьогодні чергують: " : "Сьогодні чергує: ") + pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", "));
+    if (d.time) out.push("🕖 " + d.time);
+    if (out.length > 2) out.push("");
+    out.push("Заходьте! Що є в наявності і ціни — у меню 👇");
+    return out.join("\n");
+  }
+  const out = ["🔒 Небесна Комора на сьогодні зачинилась.", ""];
+  for (let k = 1; k < 8; k++) {
+    const d = by[(today + k) % 7];
+    if (d) { out.push(`Наступного разу: ${k === 1 ? "завтра" : DAYS[(today + k) % 7].toLowerCase()}${d.time ? ", " + d.time : ""}.`); break; }
+  }
+  out.push("Дякуємо, що заходили! 🙏");
+  return out.join("\n");
+}
+async function postStatus(opened) {
+  if (!online) return toast("Для цього потрібен інтернет", "wrn");
+  if (!await askWorker("Пост у канал — підтвердіть паролем працівника.")) return;
+  const s = sheet(`<h2>Пост у канал: НК ${opened ? "відчинилась" : "зачинилась"}</h2>
+    <p class="muted" style="margin-top:0;font-size:13px">Перший рядок буде жирним. Під постом — кнопка «📋 Відкрити меню».</p>
+    <textarea data-t rows="8">${esc(statusText(opened, D.duty))}</textarea>
+    <button class="btn pri full" style="margin-top:14px" data-go>Надіслати в канал</button>`);
+  $("[data-go]", s.el).onclick = async () => {
+    const raw = $("[data-t]", s.el).value.trim();
+    if (!raw) return toast("Порожній пост", "wrn");
+    s.close();
+    const H = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const i = raw.indexOf("\n"), first = i < 0 ? raw : raw.slice(0, i), rest = i < 0 ? "" : raw.slice(i);
+    try {
+      const r = await rpc("nk_tg_say", { p_text: `<b>${H(first)}</b>${H(rest)}`, p_button: "📋 Відкрити меню", p_url: MENU_BOT_LINK });
+      toast("Надсилаю в канал…");
+      for (let k = 0; k < 15; k++) {
+        await sleep(1500);
+        const x = await rpc("nk_tg_result", { p_id: r.request_id });
+        if (x.done) return toast(x.ok ? "Пост у каналі ✓" : `Телеграм не прийняв пост: ${x.error || ""}`, x.ok ? "" : "dan");
+      }
+      toast("Телеграм довго не відповідає — гляньте канал за хвилину", "wrn");
+    } catch (e) {
+      toast(/nk_tg_say/.test(e.text || "") ? "Спершу запустіть 12_vidchyneno.sql у Supabase" : (e.text || "Немає інтернету"), "dan");
+    }
+  };
+}
+
 /* ============================================================ БОРГИ */
 function renderDebts() {
   const v = view();
@@ -1276,6 +1325,8 @@ function settingsSheet() {
     <div class="menu-list"><button data-a="wpass">${ICON.key}Пароль працівників<span class="lock">🔒 адмін</span></button>
     <button data-a="apass">${ICON.key}Пароль адміністратора<span class="lock">🔒 адмін</span></button>
     <button data-a="duty">${ICON.clip}Графік чергувань у меню<span class="lock">🔒 адмін</span></button>
+    <button data-a="open">${ICON.send}НК відчинилась → у канал</button>
+    <button data-a="close">${ICON.send}НК зачинилась → у канал</button>
     <button data-a="menu">${ICON.send}Відкрити меню для семінаристів</button>
     <button data-a="sync">${ICON.sync}Оновити дані зараз</button>
     <button data-a="out" style="color:var(--danger)">${ICON.out}Вийти</button></div>
@@ -1293,6 +1344,7 @@ function settingsSheet() {
     if (a === "wpass") changePass(false);
     if (a === "apass") changePass(true);
     if (a === "duty") { s.close(); dutySheet(); }
+    if (a === "open" || a === "close") { s.close(); postStatus(a === "open"); }
     if (a === "menu") window.open(MENU_BOT_LINK, "_blank");
     if (a === "sync") { s.close(); D.version = -1; await syncOnce(true); toast(online ? "Оновлено" : "Немає інтернету", online ? "" : "wrn"); }
     if (a === "out") {

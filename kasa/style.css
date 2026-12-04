@@ -194,3 +194,89 @@ nav.tabs button.on{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pic .lt,.th .lt{display:none}
 .pic.none .lt,.th.none .lt{display:block}
+
+/* ================= дизайн 2.0 ================= */
+.logo img{width:30px;height:30px;object-fit:contain}
+header .logo{transition:transform .3s}
+header .logo:active{transform:rotate(-8deg) scale(.94)}
+/* шапка дня на «Касі» */
+#hero{position:relative;height:96px;margin:-2px -14px 12px;padding:14px 16px;overflow:hidden;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);
+  background:radial-gradient(80% 140% at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 60%),
+             linear-gradient(180deg,color-mix(in srgb,var(--hi) 70%,transparent),transparent)}
+#hero .art{position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 100%;background-position:right top;opacity:.95;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%);mask-image:linear-gradient(90deg,transparent 0%,#000 45%)}
+#hero .t{position:relative;z-index:1}
+#hero .d{font:700 22px/1.1 "Cormorant Garamond",serif}
+#hero .s{font-size:12.5px;color:var(--muted);margin-top:4px;max-width:70%}
+#hero .s b{color:var(--text);font-weight:600}
+#hero .spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px color-mix(in srgb,var(--accent) 80%,#fff);
+  opacity:0;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1)}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:15}
+
+/* пошук: хрестик */
+.search .sx{background:none;border:0;color:var(--muted);font-size:15px;padding:6px}
+/* нижнє меню: «пігулка» під активною вкладкою */
+nav.tabs button{position:relative;transition:color .2s}
+nav.tabs button:before{content:"";position:absolute;top:2px;left:50%;width:56px;height:30px;border-radius:15px;transform:translateX(-50%) scale(.6);
+  background:color-mix(in srgb,var(--accent) 16%,transparent);opacity:0;transition:.25s cubic-bezier(.2,.9,.3,1.3);z-index:-1}
+nav.tabs button.on:before{opacity:1;transform:translateX(-50%) scale(1)}
+nav.tabs button svg{transition:transform .25s}
+nav.tabs button.on svg{transform:translateY(-1px) scale(1.08)}
+
+/* плитки: живіше */
+.tile{border-color:color-mix(in srgb,var(--line) 80%,transparent);box-shadow:0 8px 24px -16px rgba(0,0,0,.7);transition:transform .14s,box-shadow .2s}
+.tile:active{transform:scale(.955)}
+.tile .pic{position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.tile .pic.loading:after,.th.loading:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%) #eee;
+  background-size:200% 100%;animation:shimmer 1.2s infinite}
+.th{position:relative}
+@keyframes shimmer{to{background-position:-200% 0}}
+.tile .nm{font-size:13.5px}
+.price{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.grid .tile{animation:rise .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.cats .cat{animation:rise .35s both;transition:transform .15s}
+.cats .cat:active{transform:scale(.97)}
+.cat b{font:700 22px/1.05 "Cormorant Garamond",serif}
+
+/* політ у кошик */
+.fly{position:fixed;z-index:70;pointer-events:none;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.fly img{width:100%;height:100%;object-fit:contain}
+.fly.lt{display:grid;place-items:center;background:var(--accent);color:var(--onaccent);font:700 26px "Cormorant Garamond",serif}
+#cartbar.bump{animation:bump .45s}
+@keyframes bump{30%{transform:scale(1.04)}60%{transform:scale(.99)}}
+#cartbar .sum{font-variant-numeric:tabular-nums}
+
+/* кошик: покупці */
+.buyers{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px 4px}
+.buyers::-webkit-scrollbar{display:none}
+.buyer{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-weight:600;font-size:13px;display:flex;gap:6px;align-items:center}
+.buyer.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.buyer i{font-style:normal;font-size:11px;opacity:.75}
+.debtinfo{font-size:12px;color:var(--muted);margin-top:6px}
+.debtinfo b{color:var(--text)}
+.line{animation:rise .25s both}
+
+/* продано ✓ */
+#done{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:14px;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--bg) 70%,transparent),color-mix(in srgb,var(--bg) 20%,transparent));animation:dfade 1.15s forwards}
+#done svg{width:120px;height:120px}
+#done circle{fill:color-mix(in srgb,var(--accent) 16%,transparent);stroke:var(--accent);stroke-width:5;stroke-dasharray:330;stroke-dashoffset:330;animation:draw .45s ease-out forwards}
+#done path{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:draw .3s .35s ease-out forwards}
+#done b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;opacity:0;animation:rise .3s .4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes dfade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+
+/* кількість (довге натискання) */
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.qgrid button{height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:800}
+.qgrid button:active{background:var(--accent);color:var(--onaccent)}
+
+/* аркуші: розмитий фон */
+.scrim{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.btn{transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{box-shadow:0 10px 26px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+.noanim .tile,.noanim .cat{animation:none!important}

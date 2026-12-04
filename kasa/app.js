@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 1.3";
+const APP_VERSION = "телефон 2.0";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -63,10 +63,15 @@ const THEMES = {
   independence: { bg: "#0a1120", panel: "#101a2e", card: "#16223b", hi: "#1c2a48", line: "#27375c", text: "#f3f6fc", muted: "#9ca9c4", accent: "#ffd34d", onaccent: "#1d1500", primary: "#2f63c8", onprimary: "#ffffff", glow: "#152a52" },
 };
 let themeKey = null;
+const FEST = new Set(["christmas", "nicholas", "easter", "trinity", "independence"]);
+const SNOWY = new Set(["christmas", "nicholas"]);
 function applyTheme(key) {
   if (!THEMES[key]) key = "green";
   if (key === themeKey) return;
   themeKey = key;
+  const lg = document.getElementById("hdr-logo");
+  if (lg) lg.innerHTML = FEST.has(key) ? `<img src="fest/${key}_logo.png" alt="">` : `<svg><use href="#nklogo"/></svg>`;
+  setTimeout(() => { renderHero(); FX.sync(); }, 0);
   const t = THEMES[key];
   for (const [k, v] of Object.entries(t)) document.documentElement.style.setProperty("--" + k, v);
   document.querySelector('meta[name=theme-color]').content = t.bg;
@@ -147,7 +152,7 @@ const D = Object.assign({ items: [], categories: [], workers: [], dash: {}, vers
 let outbox = load("nk_outbox", []);
 let online = navigator.onLine, lastSync = 0, lastError = "";
 
-function saveCache() { save("nk_cache", { items: D.items, categories: D.categories, workers: D.workers, dash: D.dash, version: D.version, theme: D.theme }); }
+function saveCache() { save("nk_cache", { items: D.items, categories: D.categories, workers: D.workers, dash: D.dash, version: D.version, theme: D.theme, duty: D.duty }); }
 function saveOutbox() { save("nk_outbox", outbox); }
 
 /* картина «з урахуванням того, що ще не дійшло до бази» */
@@ -174,11 +179,13 @@ async function pull(force = false) {
     select("categories", "select=id,name,sort_order,color_idx,image_ver&order=sort_order.asc,id.asc"),
     select("workers", "select=id,name,debt&order=name.asc"),
     rpc("nk_dashboard", {}),
-    select("settings", "select=key,value&key=in.(menu_theme,debt_limit)"),
+    select("settings", "select=key,value&key=in.(menu_theme,debt_limit,menu_duty)"),
   ]);
   for (const it of items) { it.price = num(it.price); it.buy_price = num(it.buy_price); }
   for (const w of workers) w.debt = num(w.debt);
   Object.assign(D, { items, categories: cats, workers, dash, version: ver });
+  const du = (sets || []).find(s => s.key === "menu_duty");
+  try { D.duty = du && du.value ? JSON.parse(du.value) : []; } catch (e) { D.duty = []; }
   const th = (sets || []).find(s => s.key === "menu_theme");
   if (th && th.value) { D.theme = th.value; applyTheme(th.value); }
   saveCache();
@@ -271,7 +278,7 @@ function hexToBlob(hex) {
 function setImg(key, blob) {
   const url = URL.createObjectURL(blob);
   imgMem.set(key, url);
-  $$(`img[data-k="${CSS.escape(key)}"]`).forEach(el => { el.src = url; el.closest(".none")?.classList.remove("none"); });
+  $$(`img[data-k="${CSS.escape(key)}"]`).forEach(el => { el.src = url; const p = el.closest(".none"); if (p) p.classList.remove("none", "loading"); });
 }
 async function loadImages() {
   if (imgBusy || !imgQueue.size) return;
@@ -308,7 +315,7 @@ function picHTML(it, cls = "pic") {
   const src = k ? imgSrc(k) : "";
   const letter = esc((it.name || "?").trim().charAt(0).toUpperCase());
   if (!k) return `<div class="${cls} none">${letter}</div>`;
-  return `<div class="${cls}${src ? "" : " none"}"><img data-k="${esc(imgKey(k))}" ${src ? `src="${src}"` : ""} alt="" onerror="this.parentNode.classList.add('none')"><span class="lt">${letter}</span></div>`;
+  return `<div class="${cls}${src ? "" : " none loading"}"><img data-k="${esc(imgKey(k))}" ${src ? `src="${src}"` : ""} alt="" onerror="this.parentNode.classList.add('none')"><span class="lt">${letter}</span></div>`;
 }
 
 /* ============================================================ інтерфейс: базове */
@@ -414,7 +421,13 @@ async function pulseBalance() {
 /* ============================================================ вкладки */
 let tab = "pos";
 function switchTab(key) {
-  if (key === "pos" && tab !== "pos") { POS.category = null; POS.query = ""; $("#pos-q").value = ""; }
+  const go = () => switchTabNow(key);
+  if (document.startViewTransition && key !== tab && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(go);
+  else go();
+  if (navigator.vibrate) navigator.vibrate(5);
+}
+function switchTabNow(key) {
+  if (key === "pos" && tab !== "pos") { POS.category = null; POS.query = ""; $("#pos-q").value = ""; $("#pos-x").classList.add("hidden"); }
   tab = key;
   $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === key));
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === "scr-" + key));
@@ -435,8 +448,13 @@ const POS = { category: null, query: "", cart: load("nk_cart", {}), worker: load
 function saveCart() { save("nk_cart", POS.cart); }
 const inStock = i => i.unlimited || num(i.stock) > 0;          // у касі показуємо лише те, що є в наявності
 function catCount(v, name) { return v.items.filter(i => i.category === name && inStock(i)).length; }
+let lastPosView = null;
 function renderPos() {
+  renderHero();
   const v = view();
+  const viewKey = String(POS.category) + "|" + POS.query;
+  const same = viewKey === lastPosView; lastPosView = viewKey;
+  $("#pos-body").classList.toggle("noanim", same);
   const chips = [`<button class="chip ${POS.category === null && !POS.query ? "on" : ""}" data-c="">⌂ Головна</button>`]
     .concat(D.categories.map(c => `<button class="chip ${POS.category === c.name ? "on" : ""}" data-c="${esc(c.name)}">${esc(c.name)}</button>`));
   $("#pos-chips").innerHTML = chips.join("");
@@ -466,7 +484,16 @@ function renderPos() {
       <span class="stock ${out ? "out" : low ? "low" : ""}"><i></i>${it.unlimited ? "∞" : it.stock + " шт"}</span></div>
       ${inCart ? `<span class="qty">${inCart}</span>` : ""}</button>`;
   }).join("")}</div>`;
-  $$(".tile", box).forEach(b => b.onclick = () => addToCart(b.dataset.n));
+  $$(".tile", box).forEach(b => {
+    let timer = null, long = false;
+    b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(() => { long = true; if (navigator.vibrate) navigator.vibrate(15); qtyPicker(b.dataset.n); }, 480); });
+    ["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(ev => b.addEventListener(ev, e => {
+      if (ev === "pointermove" && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return;
+      clearTimeout(timer);
+    }));
+    b.addEventListener("contextmenu", e => e.preventDefault());
+    b.onclick = () => { if (long) return; flyToCart(b); addToCart(b.dataset.n); };
+  });
 }
 function addToCart(name, n = 1) {
   const v = view(), it = v.byName[name];
@@ -481,6 +508,42 @@ function addToCart(name, n = 1) {
   renderCartBar();
   if (cartSheet) renderCartSheet();
 }
+function flyToCart(tile) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const pic = tile.querySelector(".pic"), img = pic && pic.querySelector("img");
+  const r = pic.getBoundingClientRect(), bar = $("#cartbar");
+  const tr = bar.classList.contains("hide") ? { left: innerWidth / 2 - 20, top: innerHeight - 140, width: 40, height: 40 } : bar.getBoundingClientRect();
+  const el = document.createElement("div");
+  const hasImg = img && img.src && !pic.classList.contains("none");
+  el.className = "fly" + (hasImg ? "" : " lt");
+  el.innerHTML = hasImg ? `<img src="${img.src}">` : esc(tile.dataset.n.charAt(0).toUpperCase());
+  Object.assign(el.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+  document.body.appendChild(el);
+  const dx = tr.left + 24 - r.left - r.width / 2 + 10, dy = tr.top + tr.height / 2 - r.top - r.height / 2;
+  el.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 },
+    { transform: `translate(${dx * .55}px,${dy * .35 - 40}px) scale(.55)`, opacity: .95, offset: .55 },
+    { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: .2 }],
+    { duration: 520, easing: "cubic-bezier(.45,.05,.4,1)" }).onfinish = () => {
+      el.remove(); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump");
+    };
+}
+function qtyPicker(name) {
+  const it = view().byName[name]; if (!it) return;
+  const cur = POS.cart[name] ? POS.cart[name].qty : 0;
+  const max = it.unlimited ? 99 : it.stock;
+  const s = sheet(`<h2>${esc(name)}</h2><p class="muted" style="margin-top:0">Скільки покласти в кошик?${it.unlimited ? "" : ` Є ${it.stock} шт.`}${cur ? ` Зараз у кошику: ${cur}.` : ""}</p>
+    <div class="qgrid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-q="${n}" ${n > max ? "disabled style=opacity:.3" : ""}>${n}</button>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><input data-own inputmode="numeric" placeholder="Інша кількість"><button class="btn pri" data-ok>OK</button></div>
+    ${cur ? `<button class="btn dan full" style="margin-top:10px" data-rm>Прибрати з кошика</button>` : ""}`);
+  const set = n => {
+    n = Math.max(0, Math.min(max, n | 0)); s.close();
+    if (n === 0) delete POS.cart[name]; else POS.cart[name] = { qty: n, price: POS.cart[name] ? POS.cart[name].price : it.price };
+    saveCart(); renderPos(); renderCartBar(); const bar = $("#cartbar"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump");
+  };
+  $$("[data-q]", s.el).forEach(b => b.onclick = () => set(+b.dataset.q));
+  $("[data-ok]", s.el).onclick = () => { const v = parseInt($("[data-own]", s.el).value, 10); if (v > 0) set(v); };
+  const rm = $("[data-rm]", s.el); if (rm) rm.onclick = () => set(0);
+}
 function cartTotal() {
   return Object.values(POS.cart).reduce((s, l) => s + (POS.discount ? disc(l.price) : l.price) * l.qty, 0);
 }
@@ -488,7 +551,7 @@ function renderCartBar() {
   const n = Object.values(POS.cart).reduce((s, l) => s + l.qty, 0);
   const bar = $("#cartbar");
   bar.classList.toggle("hide", !n || tab !== "pos" || !!cartSheet);
-  bar.innerHTML = `<span class="n">${n}</span><span class="grow">Кошик</span><span>${money(cartTotal())}</span>`;
+  bar.innerHTML = `<span class="n">${n}</span><span class="grow">Кошик</span><span class="sum">${money(cartTotal())}</span>`;
 }
 let cartSheet = null;
 function openCart() {
@@ -513,7 +576,9 @@ function renderCartSheet() {
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
     <label class="f">Хто купує</label>
-    <select data-w><option value="">— оберіть —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+    ${recentBuyers(v).length ? `<div class="buyers">${recentBuyers(v).map(n => `<button class="buyer ${n === POS.worker ? "on" : ""}" data-b="${esc(n)}">${esc(n.split(" ")[0])}${v.wByName[n] && v.wByName[n].debt > 0 ? `<i>${short(v.wByName[n].debt)}</i>` : ""}</button>`).join("")}</div>` : ""}
+    <select data-w style="margin-top:8px"><option value="">— усі люди —</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+    ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
     <div style="margin-top:10px" class="seg">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
     <label class="switch"><span>Знижка 15%</span><input type="checkbox" data-disc ${POS.discount ? "checked" : ""}><span class="t"></span></label>
     <div class="total"><span class="muted">До сплати</span><b>${money(total)}</b></div>
@@ -522,12 +587,27 @@ function renderCartSheet() {
   $$("[data-m]", el).forEach(b => b.onclick = () => addToCart(b.dataset.m, -1));
   $$("[data-p]", el).forEach(b => b.onclick = () => addToCart(b.dataset.p, 1));
   $("[data-clear]", el).onclick = () => { POS.cart = {}; saveCart(); cartSheet.close(); renderPos(); };
-  $("[data-w]", el).onchange = e => { POS.worker = e.target.value; save("nk_last_worker", POS.worker); };
+  $("[data-w]", el).onchange = e => { POS.worker = e.target.value; save("nk_last_worker", POS.worker); renderCartSheet(); };
+  $$("[data-b]", el).forEach(b => b.onclick = () => { POS.worker = b.dataset.b; save("nk_last_worker", POS.worker); renderCartSheet(); });
   $$("[data-meth]", el).forEach(b => b.onclick = () => { POS.method = b.dataset.meth; renderCartSheet(); });
   $("[data-disc]", el).onchange = e => { POS.discount = e.target.checked; renderCartSheet(); renderCartBar(); };
   $("[data-sell]", el).onclick = () => checkout("Продаж");
   $("[data-debt]", el).onclick = () => checkout("Борг");
   $("[data-gift]", el).onclick = () => checkout("Подарунок");
+}
+function recentBuyers(v) {
+  return (load("nk_recent_buyers", []) || []).filter(n => v.wByName[n]).slice(0, 8);
+}
+function rememberBuyer(n) {
+  const l = (load("nk_recent_buyers", []) || []).filter(x => x !== n); l.unshift(n); save("nk_recent_buyers", l.slice(0, 12));
+}
+function doneAnim(text) {
+  const d = $("#done"); $("#done-t").textContent = text;
+  d.classList.remove("hidden"); d.style.animation = "none"; void d.offsetWidth; d.style.animation = "";
+  $$("circle,path,b", d).forEach(x => { x.style.animation = "none"; void x.getBoundingClientRect(); x.style.animation = ""; });
+  clearTimeout(doneAnim.t); doneAnim.t = setTimeout(() => d.classList.add("hidden"), 1200);
+  FX.burst();
+  if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
 }
 let busySell = false;
 async function checkout(action) {
@@ -569,6 +649,8 @@ async function checkout(action) {
     return toast(e.text || e.message, "dan");
   }
   busySell = false;
+  rememberBuyer(worker);
+  doneAnim(action === "Подарунок" ? "Подаровано" : money(total));
   pulseBalance();
   renderAll();
   const verb = { "Продаж": "Продано", "Борг": `Записано в борг (${worker})`, "Подарунок": "Подаровано" }[action];
@@ -1259,6 +1341,72 @@ async function dutySheet() {
   };
 }
 
+/* ============================================================ шапка дня й святкові ефекти */
+const MONTHS_GEN = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+const WD_FULL = ["неділя", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота"];
+function renderHero() {
+  const el = document.getElementById("hero"); if (!el) return;
+  const d = new Date(), today = (d.getDay() + 6) % 7;
+  const key = themeKey + d.toDateString() + JSON.stringify(D.duty || []);
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  const duty = (D.duty || []).find(x => x && x.day === today);
+  const pp = duty ? dutyPeople(duty).map(p => p.name).filter(Boolean) : [];
+  const fest = FEST.has(themeKey);
+  el.innerHTML = `${fest ? `<div class="art" style="background-image:url(fest/${themeKey}_header.png)"></div>` : ""}
+    <div class="t"><div class="d">${d.getDate()} ${MONTHS_GEN[d.getMonth()]}, ${WD_FULL[d.getDay()]}</div>
+    <div class="s">${pp.length ? `Сьогодні чергує: <b>${esc(pp.join(", "))}</b>${duty.time ? ` · ${esc(duty.time)}` : ""}` : "Гарного дня в Небесній Коморі"}</div></div>
+    ${fest ? Array.from({ length: 9 }, (_, i) => `<i class="spark" style="left:${48 + Math.random() * 50}%;top:${10 + Math.random() * 70}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join("") : ""}`;
+}
+const FX = (() => {
+  const cv = () => document.getElementById("fx");
+  let ctx, W, H, flakes = [], parts = [], raf = null, snow = false;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() { const c = cv(); if (!c) return; const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function loop() {
+    raf = null; if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    if (snow && !document.hidden) for (const f of flakes) {
+      f.y += f.s; f.w += .012; f.x += Math.sin(f.w) * .3;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = "#fff"; ctx.fill();
+    }
+    parts = parts.filter(p => p.t < 1);
+    for (const p of parts) {
+      p.t += .022; p.vy += .18; p.x += p.vx; p.y += p.vy;
+      ctx.globalAlpha = 1 - p.t; ctx.fillStyle = p.c;
+      if (p.star) { ctx.font = `${p.r * 3}px serif`; ctx.fillText("❄", p.x, p.y); } else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    if (snow || parts.length) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+  addEventListener("resize", size);
+  return {
+    sync() {
+      if (!ctx) size();
+      snow = !reduce && SNOWY.has(themeKey);
+      if (snow && !flakes.length) for (let i = 0; i < Math.min(55, W * H / 16000); i++)
+        flakes.push({ x: Math.random() * W, y: Math.random() * H, r: .7 + Math.random() * 2, s: .2 + Math.random() * .6, w: Math.random() * 6.3, o: .2 + Math.random() * .45 });
+      if (!snow && ctx) ctx.clearRect(0, 0, W, H);
+      kick();
+    },
+    burst() {
+      if (reduce) return; if (!ctx) size();
+      const cs = getComputedStyle(document.documentElement), acc = cs.getPropertyValue("--accent").trim() || "#3ecf8e";
+      const cols = [acc, "#ffffff", cs.getPropertyValue("--primary").trim() || acc];
+      for (let i = 0; i < 46; i++) {
+        const a = Math.random() * 6.283, v = 3 + Math.random() * 6;
+        parts.push({ x: W / 2, y: H * .44, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 2 + Math.random() * 3, t: Math.random() * .2,
+          c: cols[i % cols.length], star: SNOWY.has(themeKey) && i % 3 === 0 });
+      }
+      kick();
+    }
+  };
+})();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) FX.sync(); });
+
 /* ============================================================ іконки */
 const sv = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICON = {
@@ -1308,7 +1456,7 @@ function init() {
   $("#cartbar").onclick = openCart;
   let qt;
   $("#pos-q").oninput = e => {
-    POS.query = e.target.value; clearTimeout(qt);
+    POS.query = e.target.value; clearTimeout(qt); $("#pos-x").classList.toggle("hidden", !POS.query);
     qt = setTimeout(() => {
       const code = POS.query.trim();
       const hit = /^\d{6,}$/.test(code) && D.items.find(i => i.barcode === code);
@@ -1316,6 +1464,7 @@ function init() {
       renderPos();
     }, 150);
   };
+  $("#pos-x").onclick = () => { POS.query = ""; $("#pos-q").value = ""; $("#pos-x").classList.add("hidden"); renderPos(); };
   $("#it-q").oninput = e => { IT.query = e.target.value; clearTimeout(qt); qt = setTimeout(renderItems, 150); };
   $("#it-recv").onclick = receiveGoods;
   $("#it-new").onclick = () => editItem(null);
@@ -1330,6 +1479,7 @@ function init() {
   addEventListener("offline", () => { online = false; renderHeader(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) syncOnce(); });
   setInterval(() => { if (!document.hidden) syncOnce(); }, POLL_MS);
+  renderHero(); FX.sync();
   if (S.session) showApp(); else showLogin();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
 }

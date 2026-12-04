@@ -37,14 +37,15 @@
 
 <div id="app" class="hidden">
   <header>
-    <div class="logo"><svg><use href="#nklogo"/></svg></div>
+    <div class="logo" id="hdr-logo"><svg><use href="#nklogo"/></svg></div>
     <div class="grow"><h1>Небесна Комора</h1><div class="sync"><span class="dot" id="hdr-dot"></span><span id="hdr-st">…</span></div></div>
     <div class="bal"><small>У КАСІ</small><b id="hdr-bal">—</b></div>
   </header>
   <main>
     <section class="screen on" id="scr-pos">
+      <div id="hero"></div>
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="pos-q" type="search" placeholder="Пошук або штрихкод" autocomplete="off"></div>
+        <input id="pos-q" type="search" placeholder="Пошук або штрихкод" autocomplete="off"><button class="sx hidden" id="pos-x" aria-label="Очистити">✕</button></div>
       <div class="chips" id="pos-chips"></div>
       <div id="pos-body"></div>
     </section>
@@ -67,6 +68,8 @@
   </nav>
 </div>
 <div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+<div id="done" class="hidden"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><path d="M36 62l16 16 32-36"/></svg><b id="done-t"></b></div>
 <script src="app.js"></script>
 </body>
 </html>

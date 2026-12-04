@@ -1,5 +1,5 @@
 /* Каса НК: програма відкривається навіть без інтернету (дані й черга — у самій програмі). */
-const SHELL = "nk-kasa-v1";
+const SHELL = "nk-kasa-v2";
 const FILES = ["./", "index.html", "app.js", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

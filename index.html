@@ -42,16 +42,47 @@ header>*:not(.art){position:relative;z-index:1}
 .pop .sh{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));
   transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
 .pop.on .sh{transform:none}
-.pop .big{aspect-ratio:1/.8;border-radius:18px;background:#fff;display:grid;place-items:center;overflow:hidden}
-.pop .big img{width:92%;height:92%;object-fit:contain}
-.pop .big.none{background:var(--hi);font:700 80px "Cormorant Garamond",serif;color:color-mix(in srgb,var(--accent) 70%,var(--text))}
 .pop h3{font:700 28px/1.1 "Cormorant Garamond",serif;margin:14px 0 4px}
-.pop .cat{color:var(--muted);font-size:13px}
-.pop .row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
-.pop .price{font-size:22px;padding:8px 14px}
-.pop .ok{color:var(--accent);font-weight:700;font-size:14px}
 .pop .x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--hi);color:var(--muted)}
 .pop .sh{position:relative}
+/* кошик покупця */
+.info .bt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.add{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--hi);color:var(--accent);font-size:22px;font-weight:700;
+  display:grid;place-items:center;flex:none;transition:transform .15s,background .2s}
+.add:active{transform:scale(.9)}
+.add.in{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.cst{display:flex;align-items:center;gap:2px;flex:none}
+.cst .m{width:30px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--hi);color:var(--text);font-size:20px;font-weight:700}
+.cst b{min-width:18px;text-align:center;font-weight:800}
+.cst .add{width:30px;height:34px;font-size:20px}
+.info .bt{gap:4px}
+.card.inbag{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+.info .bt .price{flex:none}
+#bag{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;
+  display:flex;align-items:center;gap:12px;border:0;border-radius:18px;padding:14px 18px;background:var(--accent);color:var(--onaccent);
+  font:800 16px Inter,sans-serif;box-shadow:0 16px 40px -12px rgba(0,0,0,.6);transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s}
+#bag.hide{transform:translateY(150%);opacity:0;pointer-events:none}
+#bag .n{background:color-mix(in srgb,var(--onaccent) 15%,transparent);border-radius:9px;padding:2px 9px}
+#bag .g{flex:1;text-align:left}
+#bag.bump{animation:bump2 .45s}
+@keyframes bump2{30%{transform:scale(1.04)}}
+body.hasbag{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.bl{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.bl .th{width:46px;height:46px;border-radius:10px;background:#fff;flex:none;display:grid;place-items:center;overflow:hidden}
+.bl .th img{width:100%;height:100%;object-fit:contain}
+.bl .th.none{background:var(--hi);color:var(--accent);font:700 20px "Cormorant Garamond",serif}
+.bl .nm{flex:1;min-width:0}
+.bl .nm b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl .nm span{font-size:12px;color:var(--muted)}
+.bl.gone{opacity:.5}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--hi);color:var(--text);font-size:18px;font-weight:700}
+.st b{min-width:24px;text-align:center}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}
+.tot b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+.hint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+.btn2{border:1px solid var(--line);background:var(--hi);color:var(--text);border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px}
+.pop .sh{max-height:88vh;overflow:auto}
 @keyframes breathe{50%{transform:scale(1.05)}}
 h1{font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.2px}
 .sub{color:var(--muted);font-size:13px;margin-top:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -176,6 +207,7 @@ main,header,.duty{position:relative;z-index:2}
   <footer id="foot"></footer>
 </div>
 <div class="toast" id="toast"></div>
+<button id="bag" class="hide"></button>
 
 <script>
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
@@ -328,7 +360,7 @@ function cardHTML(it, delay){
     ? `<img alt="" data-id="${it.id}" ${im&&im.ver===it.img?`src="${im.url}" class="in"`:""}>`
     : `<span class="mono">${esc(it.name.trim().charAt(0).toUpperCase())}</span>`;
   return `<div class="card" data-id="${it.id}" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}</div>
-    <div class="info"><div class="name">${esc(it.name)}</div><div class="price" data-id="${it.id}">${money(it.price)}</div></div></div>`;
+    <div class="info"><div class="name">${esc(it.name)}</div><div class="bt"><div class="price" data-id="${it.id}">${money(it.price)}</div>${addBtn(it.id)}</div></div></div>`;
 }
 function render(changed){
   const gs=groups(), list=$("#list");
@@ -346,26 +378,77 @@ function render(changed){
     const s=document.getElementById(c.dataset.t); if(s) window.scrollTo({top:s.getBoundingClientRect().top+scrollY-118,behavior:"smooth"});
   });
   sections=[...list.querySelectorAll("section")];
-  list.querySelectorAll(".card").forEach(c=>c.onclick=()=>openItem(+c.dataset.id));
+  list.querySelectorAll(".card").forEach(c=>{
+    c.classList.toggle("inbag", !!bag[+c.dataset.id]);
+    c.onclick=e=>{ bagAdd(+c.dataset.id, e.target.closest(".m") ? -1 : 1); };
+  });
+  renderBag();
   spy();
   (changed||[]).forEach(id=>{ const p=list.querySelector(`.price[data-id="${id}"]`); if(p){ p.classList.add("bump"); } });
   loadImages();
 }
-function openItem(id){
-  const it = menu && menu.items.find(x=>x.id===id); if(!it) return;
-  const im = imgs[id];
+/* ---------- кошик покупця (лише підрахунок — оплата на касі) ---------- */
+let bag = (()=>{ try{ return JSON.parse(localStorage.getItem("nk_bag"))||{}; }catch(e){ return {}; } })();
+const saveBag = ()=>{ try{ localStorage.setItem("nk_bag", JSON.stringify(bag)); }catch(e){} };
+function addBtn(id){
+  const q = bag[id]||0;
+  return q ? `<div class="cst"><button class="m" aria-label="Менше">−</button><b>${q}</b><button class="add in" aria-label="Більше">+</button></div>`
+           : `<button class="add" aria-label="У кошик">+</button>`;
+}
+function bagAdd(id, d){
+  const q = Math.max(0, Math.min(99, (bag[id]||0) + d));
+  if(q) bag[id]=q; else delete bag[id];
+  saveBag();
+  document.querySelectorAll(`.card[data-id="${id}"] .bt`).forEach(bt=>{ const old = bt.querySelector(".cst,.add"); if(old) old.outerHTML = addBtn(id); });
+  document.querySelectorAll(`.card[data-id="${id}"]`).forEach(c=>c.classList.toggle("inbag", !!bag[id]));
+  renderBag(true);
+  if(tg && tg.HapticFeedback){ try{ tg.HapticFeedback.selectionChanged(); }catch(e){} } else if(navigator.vibrate) navigator.vibrate(6);
+}
+function bagLines(){
+  const byId = Object.fromEntries((menu? menu.items:[]).map(i=>[i.id,i]));
+  return Object.entries(bag).map(([id,q])=>({id:+id, q, it:byId[+id]}));
+}
+function renderBag(bump){
+  const b = $("#bag"); if(!b) return;
+  const lines = bagLines().filter(l=>l.it);
+  const n = lines.reduce((s,l)=>s+l.q,0), sum = lines.reduce((s,l)=>s+l.q*Number(l.it.price),0);
+  b.classList.toggle("hide", !n || !!bagSheet);
+  document.body.classList.toggle("hasbag", !!n);
+  b.innerHTML = `<span class="n">${n}</span><span class="g">Мій кошик</span><span>${money(sum)}</span>`;
+  if(bump){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+  if(bagSheet) drawBagSheet();
+}
+let bagSheet = null;
+function openBag(){
   const el = document.createElement("div");
   el.className = "pop";
-  el.innerHTML = `<div class="sh"><button class="x" aria-label="Закрити">✕</button>
-    <div class="big ${im?"":"none"}">${im?`<img src="${im.url}" alt="">`:esc(it.name.trim().charAt(0).toUpperCase())}</div>
-    <h3>${esc(it.name)}</h3><div class="cat">${esc(it.category||"")}</div>
-    <div class="row"><span class="price">${money(it.price)}</span><span class="ok">● є в наявності</span></div></div>`;
+  el.innerHTML = `<div class="sh"><button class="x" aria-label="Закрити">✕</button><h3>Мій кошик</h3><div id="bagin"></div></div>`;
   document.body.appendChild(el);
   requestAnimationFrame(()=>el.classList.add("on"));
-  const close=()=>{ el.classList.remove("on"); setTimeout(()=>el.remove(),300); };
+  const close=()=>{ el.classList.remove("on"); bagSheet=null; setTimeout(()=>el.remove(),300); renderBag(); };
   el.onclick=e=>{ if(e.target===el) close(); };
   el.querySelector(".x").onclick=close;
-  if(tg && tg.HapticFeedback){ try{ tg.HapticFeedback.impactOccurred("light"); }catch(e){} }
+  bagSheet = { el, close };
+  renderBag();
+}
+function drawBagSheet(){
+  const box = bagSheet.el.querySelector("#bagin");
+  const lines = bagLines();
+  if(!lines.length){ bagSheet.close(); return; }
+  let sum = 0;
+  box.innerHTML = lines.map(l=>{
+    if(!l.it) return `<div class="bl gone"><div class="th none">?</div><div class="nm"><b>Товар закінчився</b><span>уже немає в наявності</span></div><button class="btn2" data-rm="${l.id}">Прибрати</button></div>`;
+    const im = imgs[l.id]; sum += l.q*Number(l.it.price);
+    return `<div class="bl"><div class="th ${im?"":"none"}">${im?`<img src="${im.url}" alt="">`:esc(l.it.name.charAt(0).toUpperCase())}</div>
+      <div class="nm"><b>${esc(l.it.name)}</b><span>${money(l.it.price)} × ${l.q}</span></div>
+      <div class="st"><button data-m="${l.id}">−</button><b>${l.q}</b><button data-p="${l.id}">+</button></div></div>`;
+  }).join("") + `<div class="tot"><span style="color:var(--muted)">Разом</span><b>${money(sum)}</b></div>
+    <div style="display:flex;gap:8px"><button class="btn2" data-clear style="flex:1">Очистити</button></div>
+    <div class="hint">Це лише підрахунок для вас. Оплата - на касі в Небесній Коморі. Ціни оновлюються самі.</div>`;
+  box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>bagAdd(+b.dataset.m,-1));
+  box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>bagAdd(+b.dataset.p,1));
+  box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ delete bag[+b.dataset.rm]; saveBag(); renderBag(); });
+  box.querySelector("[data-clear]").onclick=()=>{ const ids=Object.keys(bag); bag={}; saveBag(); ids.forEach(id=>bagAdd(+id,0)); renderBag(); };
 }
 function spy(){
   if(!sections.length) return;
@@ -448,6 +531,7 @@ $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter") e.target.blur(); });
 $("#list").innerHTML=`<section><div class="grid">${Array.from({length:6},()=>`<div class="card skel"><div class="pic"></div><div class="info"><div class="name">&nbsp;</div><div class="price">00 ₴</div></div></div>`).join("")}</div></section>`;
 
 applyTheme(load("nk_theme"));
+$("#bag").onclick = openBag;
 refresh();
 setInterval(()=>{ if(!document.hidden) refresh(); }, REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });

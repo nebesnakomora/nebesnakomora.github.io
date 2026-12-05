@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.3";
+const APP_VERSION = "телефон 3.9";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -24,6 +24,42 @@ function short(v) {
   return (neg ? "−" : "") + s + (frac ? "," + String(frac).padStart(2, "0") : "");
 }
 const money = v => short(v) + " ₴";
+
+/* ---------- плавні анімації: поява по черзі, цифри набігають ---------- */
+const MOTION = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STAGGER_SEL = ".tile,.cat,.kpi,.card,.menu-list button,.receipt,.list .it,.line";
+function stagger(root, sel = STAGGER_SEL) {
+  if (!root || !MOTION()) return;
+  let i = 0;
+  root.querySelectorAll(sel).forEach(el => {
+    if (i > 18) return;
+    el.classList.remove("nk-in"); void el.offsetWidth;
+    el.style.setProperty("--d", (i++ * 40) + "ms");
+    el.classList.add("nk-in");
+  });
+  let k = 0;
+  root.querySelectorAll(".bars i,.bar").forEach(el => el.style.setProperty("--d", (120 + k++ * 45) + "ms"));
+}
+const NUM_RE = /^([+−-]?)(\d[\d   ]*(?:,\d+)?)(\s?(?:₴|%|шт|тов\.)?)$/;
+function tween(ms, step) {
+  const t0 = performance.now();
+  return new Promise(res => {
+    const f = now => { const k = Math.min(1, (now - t0) / ms); step(1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(f); else res(); };
+    requestAnimationFrame(f);
+  });
+}
+function countUp(root, sel = ".kpi b,[data-cnt]") {
+  if (!root || !MOTION()) return;
+  root.querySelectorAll(sel).forEach(el => {
+    const txt = el.textContent.trim(), m = txt.match(NUM_RE);
+    if (!m) return;
+    const to = Number(m[2].replace(/[   ]/g, "").replace(",", "."));
+    if (!(to > 0)) return;
+    const frac = m[2].includes(",");
+    tween(900, k => { el.textContent = m[1] + (frac ? short(to * k) : short(Math.round(to * k))) + m[3]; }).then(() => { el.textContent = txt; });
+  });
+}
+function animIn(root) { stagger(root); countUp(root); }
 const disc = p => Math.floor(num(p) * 0.85 + 0.5);
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
   "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); }));
@@ -57,7 +93,7 @@ const THEMES = {
   warm: { bg: "#14100c", panel: "#1c1712", card: "#261e18", hi: "#2e251d", line: "#3d3127", text: "#f8f0e6", muted: "#b7a594", accent: "#e4a85e", onaccent: "#261402", primary: "#e4a85e", onprimary: "#261402", glow: "#2d2216" },
   light: { bg: "#f5f0e6", panel: "#fbf8f2", card: "#ffffff", hi: "#f3ece0", line: "#e2d9c6", text: "#1e1a15", muted: "#7b7264", accent: "#a8823a", onaccent: "#ffffff", primary: "#1e1a15", onprimary: "#fffaf1", glow: "#fffdf7" },
   christmas: { bg: "#08130f", panel: "#0e1c17", card: "#152620", hi: "#1a2e25", line: "#243c31", text: "#f8f4ea", muted: "#a7b6ad", accent: "#d8b56a", onaccent: "#1d1505", primary: "#a8323e", onprimary: "#ffffff", glow: "#123326" },
-  nicholas: { bg: "#060a1c", panel: "#0b1230", card: "#111a3f", hi: "#18224f", line: "#26336b", text: "#f7f2e6", muted: "#a9b3d6", accent: "#f3c86b", onaccent: "#231603", primary: "#c0283d", onprimary: "#fff6ea", glow: "#1d2b6e" },
+  nicholas: { bg: "#1c1512", panel: "#231a16", card: "#2a201b", hi: "#33281f", line: "#47382c", text: "#f3e7d6", muted: "#b8a593", accent: "#d9a066", onaccent: "#2a1a0d", primary: "#9e4a40", onprimary: "#f8ecdc", glow: "#2a1f18" },
   easter: { bg: "#120f0d", panel: "#1a1613", card: "#231d19", hi: "#2b241f", line: "#3a302a", text: "#faf4ea", muted: "#b5a89b", accent: "#dcae45", onaccent: "#221702", primary: "#b8483a", onprimary: "#ffffff", glow: "#2a1d14" },
   trinity: { bg: "#0c120b", panel: "#121b11", card: "#182317", hi: "#1e2b1c", line: "#2a3a27", text: "#f3f7ee", muted: "#a2b29b", accent: "#9ad66f", onaccent: "#0d1a06", primary: "#3f9a4a", onprimary: "#ffffff", glow: "#16301a" },
   independence: { bg: "#0a1120", panel: "#101a2e", card: "#16223b", hi: "#1c2a48", line: "#27375c", text: "#f3f6fc", muted: "#9ca9c4", accent: "#ffd34d", onaccent: "#1d1500", primary: "#2f63c8", onprimary: "#ffffff", glow: "#152a52" },
@@ -409,7 +445,12 @@ async function adminCall(fn, params, why) {
 function renderHeader() {
   const v = view();
   const b = $("#hdr-bal");
-  b.textContent = money(v.dash.balance || 0);
+  const bal = num(v.dash.balance), was = b.dataset.v;
+  b.dataset.v = bal;
+  if (was !== undefined && Number(was) !== bal && MOTION()) {
+    const from = Number(was);
+    tween(700, k => { b.textContent = money(Math.round((from + (bal - from) * k) * 100) / 100); }).then(() => { if (Number(b.dataset.v) === bal) b.textContent = money(bal); });
+  } else b.textContent = money(bal);
   const dot = $("#hdr-dot"), st = $("#hdr-st");
   const pend = outbox.filter(o => !o.error).length;
   if (online) { dot.className = "dot"; st.textContent = pend ? `онлайн · відправляю ${pend}` : "онлайн"; }
@@ -421,11 +462,23 @@ async function pulseBalance() {
 
 /* ============================================================ вкладки */
 let tab = "pos";
+let tabBusy = false;
 function switchTab(key) {
-  const go = () => switchTabNow(key);
-  if (document.startViewTransition && key !== tab && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(go);
-  else go();
   if (navigator.vibrate) navigator.vibrate(5);
+  if (key === tab || !MOTION()) { switchTabNow(key); return; }
+  if (tabBusy) return;
+  tabBusy = true;
+  moveInd(key);
+  const cur = $("#scr-" + tab);
+  cur.classList.add("out");
+  setTimeout(() => { cur.classList.remove("out"); switchTabNow(key); tabBusy = false; }, 170);
+}
+function moveInd(key = tab) {
+  const nav = $("nav.tabs"); if (!nav) return;
+  let ind = $(".ind", nav);
+  if (!ind) { ind = document.createElement("span"); ind.className = "ind"; nav.prepend(ind); }
+  const b = $(`nav.tabs button[data-t="${key}"]`); if (!b) return;
+  ind.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - 28}px)`;
 }
 function switchTabNow(key) {
   if (key === "pos" && tab !== "pos") { POS.category = null; POS.query = ""; $("#pos-q").value = ""; $("#pos-x").classList.add("hidden"); }
@@ -433,7 +486,10 @@ function switchTabNow(key) {
   $$("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === key));
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === "scr-" + key));
   window.scrollTo({ top: 0 });
+  lastPosView = null;
   renderAll();
+  moveInd(key);
+  animIn($("#scr-" + key));
 }
 function renderAll() {
   renderHeader();
@@ -456,6 +512,10 @@ function renderPos() {
   const viewKey = String(POS.category) + "|" + POS.query;
   const same = viewKey === lastPosView; lastPosView = viewKey;
   $("#pos-body").classList.toggle("noanim", same);
+  renderPosBody(v);
+  if (!same) stagger($("#pos-body"), ".tile,.cat");
+}
+function renderPosBody(v) {
   const chips = [`<button class="chip ${POS.category === null && !POS.query ? "on" : ""}" data-c="">⌂ Головна</button>`]
     .concat(D.categories.map(c => `<button class="chip ${POS.category === c.name ? "on" : ""}" data-c="${esc(c.name)}">${esc(c.name)}</button>`));
   $("#pos-chips").innerHTML = chips.join("");
@@ -1255,6 +1315,7 @@ async function moneySheet() {
     <div class="kpi"><small>СЬОГОДНІ ПРИБУТОК</small><b>${money(d.today_profit)}</b><span>&nbsp;</span></div></div>
     <div class="menu-list"><button data-a="check">${ICON.clip}Звірити касу</button><button data-a="exp">${ICON.out}Взяти на закупи</button><button data-a="ret">${ICON.in}Повернути решту</button>
     <button data-a="annul">${ICON.x}Анулювати прибуток місяця</button><button data-a="close">${ICON.lock}Закрити місяць</button></div>`);
+  animIn(s.el);
   $("[data-mp]", s.el).onclick = e => { e.currentTarget.querySelector("b").textContent = money(d.month_profit); e.currentTarget.querySelector("span").textContent = d.month || ""; };
   const cashOp = (kind) => {
     const c = sheet(`<h2>${kind === "expense" ? "Взяти на закупи" : "Повернути решту"}</h2>
@@ -1345,6 +1406,7 @@ async function reportsSheet() {
       ${hours.length ? `<div class="card"><h3>Години</h3>${bars(hours)}</div>` : ""}
       <div class="card"><h3>Топ-10 товарів за прибутком</h3>${top.map(([n, v], i) => `<div class="row" style="padding:6px 0;font-size:13px"><span class="muted" style="width:20px">${i + 1}.</span><span class="grow ell">${esc(n)}</span><span class="muted">${v[0]} шт</span><b class="accent">${money(v[2])}</b></div>`).join("") || '<div class="muted">-</div>'}</div>
       <div class="card"><h3>Без руху 30 днів</h3>${dead.slice(0, 30).map(([i, val]) => `<div class="row" style="padding:6px 0;font-size:13px"><span class="grow ell">${esc(i.name)}</span><span class="muted">${i.stock} шт</span><b class="warn">${money(val)}</b></div>`).join("") || '<div class="muted">усе продається 👍</div>'}</div>`;
+    animIn(box);
   };
   $("[data-per]", s.el).onchange = draw;
   draw();
@@ -1383,6 +1445,7 @@ async function logsSheet() {
         <div class="row" style="font-size:12px;margin-top:2px"><span class="grow muted">${g.rows.length > 1 ? "разом " + money(total) : ""}</span>
         ${sale && !cx && r0.receipt_id ? `<button class="btn sm dan" data-cx="${esc(r0.receipt_id)}">Скасувати чек</button>` : ""}</div></div>`;
     }).join("");
+    stagger(box);
     $$("[data-cx]", box).forEach(btn => btn.onclick = async () => {
       if (!await confirmBox("Скасувати цей чек? Товар повернеться на склад, борг (якщо був) зменшиться.", "Скасувати чек", true)) return;
       if (await adminCall("nk_cancel_receipt", { p_receipt: btn.dataset.cx, p_quick: false }, "Скасування чека - лише адміністратор.")) { toast("Чек скасовано"); draw(); }
@@ -1403,6 +1466,7 @@ async function topSheet() {
       box.innerHTML = rows.length ? `<div class="card list" style="padding:2px 12px">${rows.map((r, i) => `<div class="it"><b style="width:26px">${["🥇", "🥈", "🥉"][i] || i + 1 + "."}</b>
         <div class="grow"><div class="ell" style="font-weight:600">${esc(r.worker)}</div><div style="background:var(--line);border-radius:4px;height:6px;margin-top:6px"><div class="bar" style="width:${num(r.total) / mx * 100}%"></div></div></div>
         <div style="text-align:right"><b>${money(r.total)}</b><div class="muted" style="font-size:11px">${r.receipts} чеків</div></div></div>`).join("")}</div>` : `<div class="empty">Цього місяця ще немає продажів</div>`;
+      stagger(box, ".list .it");
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; }
   };
   $("[data-m]", s.el).onchange = draw; draw();
@@ -1482,6 +1546,28 @@ async function dutySheet() {
   };
 }
 
+/* гірлянда з теплими вогниками (Миколаївська тема) */
+function nkGarland(host, on) {
+  if (!host) return;
+  let g = host.querySelector(":scope > .garland");
+  if (!on) { if (g) g.remove(); return; }
+  if (!g) { g = document.createElement("div"); g.className = "garland"; g.setAttribute("aria-hidden", "true"); host.prepend(g); }
+  const w = host.clientWidth;
+  if (!w || +g.dataset.gw === w) return;
+  g.dataset.gw = w;
+  const n = Math.max(2, Math.round(w / 120)), seg = w / n, sag = 9, cols = ["#ffcf8a", "#ffb36b", "#ffe6b8", "#ff9f6b", "#f6d38f"];
+  let path = "M0 3", bulbs = "", c = 0;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * seg;
+    path += ` Q ${x0 + seg / 2} ${3 + sag * 2} ${x0 + seg} 3`;
+    for (let k = 1; k <= 3; k++) {
+      const t = k / 4, x = x0 + seg * t, y = 3 + 4 * t * (1 - t) * sag;
+      bulbs += `<i style="left:${(x - 3.5).toFixed(1)}px;top:${(y + 3).toFixed(1)}px;--c:${cols[c++ % cols.length]};animation-delay:${(Math.random() * 2.6).toFixed(2)}s"></i>`;
+    }
+  }
+  g.innerHTML = `<svg viewBox="0 0 ${w} 36" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#3b2a1f" stroke-width="1.6"/></svg>${bulbs}`;
+}
+
 /* ============================================================ шапка дня й святкові ефекти */
 const MONTHS_GEN = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
 const WD_FULL = ["неділя", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота"];
@@ -1502,7 +1588,8 @@ function renderHero() {
   el.innerHTML = `${fest ? `<div class="art" style="background-image:url(fest/${themeKey}_header.png)"></div>` : ""}
     <div class="t"><div class="d">${d.getDate()} ${MONTHS_GEN[d.getMonth()]}, ${WD_FULL[d.getDay()]}</div>
     <div class="s">${pp.length ? `Сьогодні чергує: <b>${esc(pp.join(", "))}</b>${duty.time ? ` · ${esc(duty.time)}` : ""}` : ""}</div></div>
-    ${fest ? Array.from({ length: 9 }, (_, i) => `<i class="spark" style="left:${48 + Math.random() * 50}%;top:${10 + Math.random() * 70}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join("") : ""}`;
+    ${fest && themeKey !== "nicholas" ? Array.from({ length: 9 }, (_, i) => `<i class="spark" style="left:${48 + Math.random() * 50}%;top:${10 + Math.random() * 70}%;animation-delay:${(i * .37).toFixed(2)}s"></i>`).join("") : ""}`;
+  nkGarland(el, themeKey === "nicholas");
 }
 /* ---------- святкові ефекти: сніжинки, подарунки, іскри (спільне для меню й каси) ---------- */
 const NKFX = (() => {
@@ -1538,9 +1625,9 @@ const NKFX = (() => {
       }
     };
     // темний контур - щоб сніжинку було видно й на білих фото товарів
-    g.strokeStyle = "rgba(14,26,70,.7)"; g.lineWidth = lw + 1.6; arms();
-    g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16) + 0.8, 0, 6.283); g.fillStyle = "rgba(14,26,70,.7)"; g.fill();
-    g.shadowColor = "rgba(190,215,255,.8)"; g.shadowBlur = Math.max(1.5, r * 0.3);
+    g.strokeStyle = "rgba(60,30,15,.7)"; g.lineWidth = lw + 1.6; arms();
+    g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16) + 0.8, 0, 6.283); g.fillStyle = "rgba(60,30,15,.7)"; g.fill();
+    g.shadowColor = "rgba(255,225,180,.8)"; g.shadowBlur = Math.max(1.5, r * 0.3);
     g.strokeStyle = "rgba(255,255,255,.97)"; g.lineWidth = lw; arms();
     g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16), 0, 6.283); g.fillStyle = "#fff"; g.fill();
     return { c, s };
@@ -1563,7 +1650,8 @@ const NKFX = (() => {
              w: Math.random() * 6.3, rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.02,
              o: near ? 0.75 + Math.random() * 0.2 : 0.5 + Math.random() * 0.35 };
   }
-  const GIFT_COLS = [["#c0283d", "#f3c86b"], ["#1f4fa8", "#f3c86b"], ["#f3c86b", "#c0283d"], ["#0f7a5a", "#f6e7c8"], ["#7b2fbf", "#f3c86b"]];
+  // подарунки в крафтовому папері зі шпагатом (і кілька - у приглушеному журавлинному та шавлієвому)
+  const GIFT_COLS = [["#c49a6c", "#f1e5cf"], ["#c49a6c", "#9e4a40"], ["#b88d60", "#f1e5cf"], ["#9e4a40", "#f1e5cf"], ["#7f8f6e", "#f1e5cf"]];
   function spawnGift() {
     const [box, rib] = GIFT_COLS[Math.floor(Math.random() * GIFT_COLS.length)];
     const s = 26 + Math.random() * 12;
@@ -1580,11 +1668,22 @@ const NKFX = (() => {
     ctx.shadowColor = "transparent";
     ctx.fillStyle = "rgba(255,255,255,.16)"; rr(-s / 2, -h / 2 + s * 0.12, s, h * 0.35, s * 0.12); ctx.fill();
     ctx.fillStyle = g.box; ctx.filter = "brightness(1.15)"; rr(-s * 0.56, -h / 2, s * 1.12, s * 0.26, s * 0.08); ctx.fill(); ctx.filter = "none";
-    ctx.fillStyle = g.rib;
-    ctx.fillRect(-s * 0.09, -h / 2, s * 0.18, h + s * 0.12);
-    ctx.fillRect(-s * 0.56, -h / 2 + s * 0.06, s * 1.12, s * 0.12);
-    ctx.beginPath(); ctx.ellipse(-s * 0.17, -h / 2 - s * 0.08, s * 0.18, s * 0.11, -0.5, 0, 6.283);
-    ctx.ellipse(s * 0.17, -h / 2 - s * 0.08, s * 0.18, s * 0.11, 0.5, 0, 6.283); ctx.fill();
+    // шпагат: дві тонкі нитки навхрест і бантик-петельки
+    ctx.strokeStyle = g.rib; ctx.lineWidth = Math.max(1, s * 0.035); ctx.lineCap = "round";
+    ctx.beginPath();
+    for (const dx of [-s * 0.04, s * 0.04]) { ctx.moveTo(dx, -h / 2); ctx.lineTo(dx, h / 2 + s * 0.12); }
+    for (const dy of [-s * 0.04, s * 0.04]) { ctx.moveTo(-s / 2, dy + s * 0.12); ctx.lineTo(s / 2, dy + s * 0.12); }
+    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-s * 0.12, -h / 2 - s * 0.07, s * 0.13, s * 0.08, -0.4, 0, 6.283);
+    ctx.moveTo(s * 0.25, -h / 2 - s * 0.07); ctx.ellipse(s * 0.12, -h / 2 - s * 0.07, s * 0.13, s * 0.08, 0.4, 0, 6.283); ctx.stroke();
+    // гілочка ялини
+    ctx.strokeStyle = "#5f7a55"; ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const x = s * 0.05 + k * s * 0.06, y = -h / 2 - k * s * 0.025;
+      ctx.moveTo(x, y); ctx.lineTo(x + s * 0.03, y - s * 0.06); ctx.moveTo(x, y); ctx.lineTo(x + s * 0.04, y + s * 0.04);
+    }
+    ctx.stroke();
     ctx.restore();
   }
   function burst(x, y, cols) {
@@ -1609,7 +1708,7 @@ const NKFX = (() => {
         ctx.globalAlpha = f.o;
         if (f.dot) {
           ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = "#fff"; ctx.fill();
-          if (mode === "nicholas") { ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(14,26,70,.55)"; ctx.stroke(); }
+          if (mode === "nicholas") { ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(60,30,15,.55)"; ctx.stroke(); }
         }
         else {
           f.rot += f.vr * dt;
@@ -1708,6 +1807,7 @@ function showApp() {
   $("#login").classList.add("hidden");
   $("#app").classList.remove("hidden");
   renderAll();
+  requestAnimationFrame(() => moveInd());
   syncOnce(true);
 }
 function init() {
@@ -1717,6 +1817,7 @@ function init() {
   $("#nav-debts").innerHTML = ICON.people + "Борги";
   $("#nav-more").innerHTML = ICON.more + "Ще";
   $$("nav.tabs button").forEach(b => b.onclick = () => switchTab(b.dataset.t));
+  addEventListener("resize", () => moveInd());
   $("#cartbar").onclick = openCart;
   let qt;
   $("#pos-q").oninput = e => {
@@ -1756,3 +1857,5 @@ function init() {
   }
 }
 init();
+
+addEventListener("resize", () => nkGarland(document.getElementById("hero"), themeKey === "nicholas"));

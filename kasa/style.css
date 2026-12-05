@@ -280,3 +280,38 @@ nav.tabs button.on svg{transform:translateY(-1px) scale(1.08)}
 .btn.pri{box-shadow:0 10px 26px -12px color-mix(in srgb,var(--accent) 80%,transparent)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 .noanim .tile,.noanim .cat{animation:none!important}
+
+/* ================= Миколаївська тема: преміум ================= */
+#hero .g{display:none}
+html.nk-nicholas body{background:
+  radial-gradient(70% 40% at 92% -6%,rgba(243,200,107,.20),transparent 62%),
+  radial-gradient(70% 40% at 0% 0%,rgba(76,108,255,.24),transparent 62%),
+  radial-gradient(120% 50% at 50% -10%,var(--glow) 0%,var(--bg) 60%) fixed,var(--bg)}
+html.nk-nicholas header h1,html.nk-nicholas #login h1,html.nk-nicholas .sheet h2,html.nk-nicholas #hero .d{
+  background:linear-gradient(180deg,#fff7e0 10%,#f3c86b 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.nk-nicholas header{border-bottom-color:transparent}
+html.nk-nicholas header:after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d9e4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H160V7C152 9 148 13 141 12C134 11 133 6 124 7C115 8 114 14 104 14C95 14 95 8 86 8C78 8 77 12 68 12C59 12 58 6 49 6C40 6 39 13 29 13C20 13 19 7 11 7C6 7 3 8 0 9Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:160px 12px;filter:drop-shadow(0 0 .7px rgba(10,22,70,.95)) drop-shadow(0 3px 3px rgba(0,0,10,.4))}
+html.nk-nicholas .logo{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 1px rgba(243,200,107,.15),0 10px 28px -10px rgba(243,200,107,.5)}
+html.nk-nicholas #hero .g{display:block;margin-top:5px;font-size:12.5px;font-weight:700;color:var(--accent)}
+html.nk-nicholas .tile,html.nk-nicholas .cat,html.nk-nicholas .card,html.nk-nicholas .kpi,html.nk-nicholas .menu-list button,html.nk-nicholas .search{
+  border-color:color-mix(in srgb,var(--accent) 20%,var(--line))}
+html.nk-nicholas .tile,html.nk-nicholas .card,html.nk-nicholas .kpi{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 30px -20px rgba(0,0,0,.9)}
+html.nk-nicholas .cat:before{content:"";position:absolute;left:0;right:0;top:0;height:13px;z-index:2;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d9e4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H160V7C152 9 148 13 141 12C134 11 133 6 124 7C115 8 114 14 104 14C95 14 95 8 86 8C78 8 77 12 68 12C59 12 58 6 49 6C40 6 39 13 29 13C20 13 19 7 11 7C6 7 3 8 0 9Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:160px 13px;filter:drop-shadow(0 0 .7px rgba(10,22,70,.95)) drop-shadow(0 2px 2px rgba(0,0,20,.45))}
+html.nk-nicholas .price{background:linear-gradient(180deg,#e04257,#a81d31);color:#fff6ea;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 12px -6px rgba(192,40,61,.8)}
+html.nk-nicholas .btn.pri,html.nk-nicholas .chip.on,html.nk-nicholas #cartbar,html.nk-nicholas .tile .qty,html.nk-nicholas .seg button.on{
+  background:linear-gradient(180deg,#f8d98e,#e2ad4c);color:#231603;border-color:transparent}
+html.nk-nicholas #cartbar{overflow:visible;box-shadow:0 16px 40px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,236,190,.45)}
+html.nk-nicholas #cartbar:before{content:"";position:absolute;left:10px;right:10px;top:-7px;height:10px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23cfdcfb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 18V12C14 6 26 5 40 9C52 12 60 4 76 4C92 4 98 11 112 11C126 11 132 3 150 3C166 3 172 10 186 10C200 10 208 5 222 6C230 7 236 9 240 11V18Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:120px 10px}
+html.nk-nicholas #cartbar:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);background-size:250% 100%;
+  animation:nksheen 6s ease-in-out infinite}
+@keyframes nksheen{0%,70%{background-position:130% 0}100%{background-position:-30% 0}}
+html.nk-nicholas nav.tabs{border-top-color:transparent;background:color-mix(in srgb,var(--panel) 98%,transparent)}
+html.nk-nicholas nav.tabs:after{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23cfdcfb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 18V12C14 6 26 5 40 9C52 12 60 4 76 4C92 4 98 11 112 11C126 11 132 3 150 3C166 3 172 10 186 10C200 10 208 5 222 6C230 7 236 9 240 11V18Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:180px 12px;filter:drop-shadow(0 -2px 4px rgba(150,180,255,.25))}
+html.nk-nicholas nav.tabs button.on{color:var(--accent)}
+html.nk-nicholas .sheet{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}

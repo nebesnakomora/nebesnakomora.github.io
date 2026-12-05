@@ -196,48 +196,59 @@ main,header,.duty,.combo{position:relative;z-index:2}
 @media(max-width:560px){.combo button{width:100%;padding:11px}}
 .bl.cmb{color:var(--accent);font-weight:700;justify-content:space-between;border-bottom:1px dashed var(--line)}
 
-/* ================= Миколаївська тема: преміум ================= */
+/* ================= Миколаївська тема: козікор ================= */
 .greet{display:none}
 .drift{display:none}
-html.nk-nicholas body{background:
-  radial-gradient(70% 45% at 92% -6%,rgba(243,200,107,.20),transparent 62%),
-  radial-gradient(70% 45% at 0% 0%,rgba(76,108,255,.24),transparent 62%),
-  radial-gradient(120% 60% at 50% -10%,var(--glow) 0%,var(--bg) 62%) fixed,var(--bg);
+.garland{position:absolute;left:0;right:0;top:0;height:36px;pointer-events:none;z-index:3}
+.garland svg{position:absolute;left:0;top:0;width:100%;height:36px;overflow:visible}
+.garland i{position:absolute;width:7px;height:10px;border-radius:50% 50% 46% 46%;background:var(--c);
+  box-shadow:0 0 9px 2px var(--c);animation:nkbulb 2.6s ease-in-out infinite}
+.garland i:before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:3.5px;border-radius:1px;background:#3b2a1f}
+@keyframes nkbulb{50%{opacity:.5;box-shadow:0 0 3px 0 var(--c)}}
+html.nk-nicholas body{background:var(--bg);
   padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 html.nk-nicholas body.hasbag{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-html.nk-nicholas h1{background:linear-gradient(180deg,#fff7e0 10%,#f3c86b 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 10px rgba(243,200,107,.25))}
-html.nk-nicholas header{padding-bottom:34px}
-html.nk-nicholas .greet{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.01em}
-html.nk-nicholas .greet[hidden]{display:none}
-html.nk-nicholas .logo{border-color:color-mix(in srgb,var(--accent) 55%,transparent);
-  box-shadow:0 0 0 1px rgba(243,200,107,.15),0 12px 34px -10px rgba(243,200,107,.45)}
-html.nk-nicholas .duty,html.nk-nicholas .combo,html.nk-nicholas .card,html.nk-nicholas .search,html.nk-nicholas .chip{
-  border-color:color-mix(in srgb,var(--accent) 20%,var(--line))}
-html.nk-nicholas .duty,html.nk-nicholas .combo,html.nk-nicholas .card{
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 34px -22px rgba(0,0,0,.9)}
+html.nk-nicholas header{padding-top:calc(34px + env(safe-area-inset-top));padding-bottom:88px}
+header>.garland{position:absolute;z-index:3}
+html.nk-nicholas header .art{top:auto;bottom:-4px;height:96px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+html.nk-nicholas h1{color:#f3e7d6}
+html.nk-nicholas .logo{border-color:rgba(217,160,102,.45);background:#33281f;box-shadow:0 10px 30px -14px rgba(217,160,102,.45)}
+html.nk-nicholas .duty,html.nk-nicholas .combo,html.nk-nicholas .card,html.nk-nicholas .search,html.nk-nicholas .chip{border-color:rgba(217,160,102,.20)}
+html.nk-nicholas .duty,html.nk-nicholas .combo,html.nk-nicholas .card{background:#2a201b;
+  box-shadow:0 16px 34px -22px rgba(0,0,0,.9)}
+html.nk-nicholas .search,html.nk-nicholas .chip{background:#2a201b}
+html.nk-nicholas .chip{color:#eadbc6}
 html.nk-nicholas .duty:after,html.nk-nicholas .combo:after{content:"";position:absolute;left:0;right:0;top:0;height:14px;z-index:1;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d9e4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H160V7C152 9 148 13 141 12C134 11 133 6 124 7C115 8 114 14 104 14C95 14 95 8 86 8C78 8 77 12 68 12C59 12 58 6 49 6C40 6 39 13 29 13C20 13 19 7 11 7C6 7 3 8 0 9Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:160px 14px;pointer-events:none;
-  border-top-left-radius:inherit;border-top-right-radius:inherit;filter:drop-shadow(0 0 .7px rgba(10,22,70,.95)) drop-shadow(0 2px 2px rgba(0,0,20,.4))}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23efdcc6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H160V7C152 9 148 13 141 12C134 11 133 6 124 7C115 8 114 14 104 14C95 14 95 8 86 8C78 8 77 12 68 12C59 12 58 6 49 6C40 6 39 13 29 13C20 13 19 7 11 7C6 7 3 8 0 9Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:160px 14px;pointer-events:none;
+  border-top-left-radius:inherit;border-top-right-radius:inherit;filter:drop-shadow(0 0 .7px rgba(60,30,15,.9)) drop-shadow(0 2px 2px rgba(20,8,0,.45))}
 html.nk-nicholas .combo{position:relative;padding-top:20px}
 html.nk-nicholas .duty{padding-top:20px}
-html.nk-nicholas .price{background:linear-gradient(180deg,#e04257,#a81d31);color:#fff6ea;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -6px rgba(192,40,61,.75)}
+html.nk-nicholas .duty:before{background:#8f9d7e}
+html.nk-nicholas .duty .time,html.nk-nicholas .combo .lab{color:#d9a066}
+html.nk-nicholas .price{background:#9e4a40;color:#f8ecdc;box-shadow:none}
 html.nk-nicholas .chip.on,html.nk-nicholas .call,html.nk-nicholas .combo button,html.nk-nicholas #bag,html.nk-nicholas .add.in{
-  background:linear-gradient(180deg,#f8d98e,#e2ad4c);color:#231603;border-color:transparent}
-html.nk-nicholas .call{box-shadow:0 8px 20px -10px rgba(243,200,107,.7)}
-html.nk-nicholas #bag{overflow:hidden;box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,236,190,.4) inset}
-html.nk-nicholas #bag:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
-  transform:translateX(-120%);animation:sheen 6s ease-in-out infinite}
-html.nk-nicholas #bag:before{content:"";position:absolute;left:8px;right:8px;top:-1px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23cfdcfb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 18V12C14 6 26 5 40 9C52 12 60 4 76 4C92 4 98 11 112 11C126 11 132 3 150 3C166 3 172 10 186 10C200 10 208 5 222 6C230 7 236 9 240 11V18Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:120px 9px;opacity:.95}
-@keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-html.nk-nicholas .pic.photo{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 0 0 1px rgba(243,200,107,.12)}
+  background:#d9a066;color:#2a1a0d;border-color:transparent;box-shadow:none}
+html.nk-nicholas .add{border-color:rgba(217,160,102,.35);color:#d9a066;background:#33281f}
+html.nk-nicholas #bag{overflow:visible;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+html.nk-nicholas #bag:before{content:"";position:absolute;left:8px;right:8px;top:-7px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23ead6bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 18V12C14 6 26 5 40 9C52 12 60 4 76 4C92 4 98 11 112 11C126 11 132 3 150 3C166 3 172 10 186 10C200 10 208 5 222 6C230 7 236 9 240 11V18Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:120px 9px}
+html.nk-nicholas .pic.photo{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 html.nk-nicholas canvas#snow{z-index:4}
 html.nk-nicholas .drift{display:block;position:fixed;left:0;right:0;bottom:0;height:46px;z-index:3;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='90' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e8efff' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23b9c9f2' stop-opacity='.9'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d5e1fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 90V46C90 22 170 30 260 44C350 58 420 26 520 24C620 22 690 52 790 50C890 48 950 20 1050 22C1120 24 1170 36 1200 44V90Z' fill='url%28%23a%29'/%3E%3Cpath d='M0 90V64C80 50 150 48 240 60C330 72 400 52 500 50C610 48 660 70 760 68C860 66 930 48 1030 50C1100 52 1160 62 1200 66V90Z' fill='url%28%23b%29'/%3E%3C/svg%3E");background-size:100% 100%;filter:drop-shadow(0 -4px 10px rgba(150,180,255,.18))}
-html.nk-nicholas h2{color:#fff3d6}
-html.nk-nicholas .pop .sh{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='90' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f6ebdf' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23dcc3a6' stop-opacity='.9'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23efdfcc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 90V46C90 22 170 30 260 44C350 58 420 26 520 24C620 22 690 52 790 50C890 48 950 20 1050 22C1120 24 1170 36 1200 44V90Z' fill='url%28%23a%29'/%3E%3Cpath d='M0 90V64C80 50 150 48 240 60C330 72 400 52 500 50C610 48 660 70 760 68C860 66 930 48 1030 50C1100 52 1160 62 1200 66V90Z' fill='url%28%23b%29'/%3E%3C/svg%3E");background-size:100% 100%}
+html.nk-nicholas h2{color:#f3e7d6}
+html.nk-nicholas .bar{background:color-mix(in srgb,#1c1512 88%,transparent)}
+html.nk-nicholas .pop .sh{border-color:rgba(217,160,102,.3);background:#231a16}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- плавні анімації ---------- */
+@keyframes nkIn{from{opacity:0;filter:blur(10px);transform:translateY(14px) scale(.985)}to{opacity:1;filter:blur(0);transform:none}}
+.card{animation-name:nkIn;animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.card.wait{opacity:0;animation:none}
+.card.show{animation:nkIn .55s cubic-bezier(.2,.8,.2,1) both}
+section h2{transition:opacity .4s,transform .4s}
+.pic img{filter:blur(8px);transition:opacity .45s,filter .6s}
+.pic img.in{filter:blur(0)}
+.pic.cut img.in{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+#bag span:last-child{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -308,9 +319,9 @@ const NKFX = (() => {
       }
     };
     // темний контур - щоб сніжинку було видно й на білих фото товарів
-    g.strokeStyle = "rgba(14,26,70,.7)"; g.lineWidth = lw + 1.6; arms();
-    g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16) + 0.8, 0, 6.283); g.fillStyle = "rgba(14,26,70,.7)"; g.fill();
-    g.shadowColor = "rgba(190,215,255,.8)"; g.shadowBlur = Math.max(1.5, r * 0.3);
+    g.strokeStyle = "rgba(60,30,15,.7)"; g.lineWidth = lw + 1.6; arms();
+    g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16) + 0.8, 0, 6.283); g.fillStyle = "rgba(60,30,15,.7)"; g.fill();
+    g.shadowColor = "rgba(255,225,180,.8)"; g.shadowBlur = Math.max(1.5, r * 0.3);
     g.strokeStyle = "rgba(255,255,255,.97)"; g.lineWidth = lw; arms();
     g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16), 0, 6.283); g.fillStyle = "#fff"; g.fill();
     return { c, s };
@@ -333,7 +344,8 @@ const NKFX = (() => {
              w: Math.random() * 6.3, rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.02,
              o: near ? 0.75 + Math.random() * 0.2 : 0.5 + Math.random() * 0.35 };
   }
-  const GIFT_COLS = [["#c0283d", "#f3c86b"], ["#1f4fa8", "#f3c86b"], ["#f3c86b", "#c0283d"], ["#0f7a5a", "#f6e7c8"], ["#7b2fbf", "#f3c86b"]];
+  // подарунки в крафтовому папері зі шпагатом (і кілька - у приглушеному журавлинному та шавлієвому)
+  const GIFT_COLS = [["#c49a6c", "#f1e5cf"], ["#c49a6c", "#9e4a40"], ["#b88d60", "#f1e5cf"], ["#9e4a40", "#f1e5cf"], ["#7f8f6e", "#f1e5cf"]];
   function spawnGift() {
     const [box, rib] = GIFT_COLS[Math.floor(Math.random() * GIFT_COLS.length)];
     const s = 26 + Math.random() * 12;
@@ -350,11 +362,22 @@ const NKFX = (() => {
     ctx.shadowColor = "transparent";
     ctx.fillStyle = "rgba(255,255,255,.16)"; rr(-s / 2, -h / 2 + s * 0.12, s, h * 0.35, s * 0.12); ctx.fill();
     ctx.fillStyle = g.box; ctx.filter = "brightness(1.15)"; rr(-s * 0.56, -h / 2, s * 1.12, s * 0.26, s * 0.08); ctx.fill(); ctx.filter = "none";
-    ctx.fillStyle = g.rib;
-    ctx.fillRect(-s * 0.09, -h / 2, s * 0.18, h + s * 0.12);
-    ctx.fillRect(-s * 0.56, -h / 2 + s * 0.06, s * 1.12, s * 0.12);
-    ctx.beginPath(); ctx.ellipse(-s * 0.17, -h / 2 - s * 0.08, s * 0.18, s * 0.11, -0.5, 0, 6.283);
-    ctx.ellipse(s * 0.17, -h / 2 - s * 0.08, s * 0.18, s * 0.11, 0.5, 0, 6.283); ctx.fill();
+    // шпагат: дві тонкі нитки навхрест і бантик-петельки
+    ctx.strokeStyle = g.rib; ctx.lineWidth = Math.max(1, s * 0.035); ctx.lineCap = "round";
+    ctx.beginPath();
+    for (const dx of [-s * 0.04, s * 0.04]) { ctx.moveTo(dx, -h / 2); ctx.lineTo(dx, h / 2 + s * 0.12); }
+    for (const dy of [-s * 0.04, s * 0.04]) { ctx.moveTo(-s / 2, dy + s * 0.12); ctx.lineTo(s / 2, dy + s * 0.12); }
+    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-s * 0.12, -h / 2 - s * 0.07, s * 0.13, s * 0.08, -0.4, 0, 6.283);
+    ctx.moveTo(s * 0.25, -h / 2 - s * 0.07); ctx.ellipse(s * 0.12, -h / 2 - s * 0.07, s * 0.13, s * 0.08, 0.4, 0, 6.283); ctx.stroke();
+    // гілочка ялини
+    ctx.strokeStyle = "#5f7a55"; ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const x = s * 0.05 + k * s * 0.06, y = -h / 2 - k * s * 0.025;
+      ctx.moveTo(x, y); ctx.lineTo(x + s * 0.03, y - s * 0.06); ctx.moveTo(x, y); ctx.lineTo(x + s * 0.04, y + s * 0.04);
+    }
+    ctx.stroke();
     ctx.restore();
   }
   function burst(x, y, cols) {
@@ -379,7 +402,7 @@ const NKFX = (() => {
         ctx.globalAlpha = f.o;
         if (f.dot) {
           ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = "#fff"; ctx.fill();
-          if (mode === "nicholas") { ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(14,26,70,.55)"; ctx.stroke(); }
+          if (mode === "nicholas") { ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(60,30,15,.55)"; ctx.stroke(); }
         }
         else {
           f.rot += f.vr * dt;
@@ -433,6 +456,28 @@ const NKFX = (() => {
   return api;
 })();
 
+/* гірлянда з теплими вогниками (Миколаївська тема) */
+function nkGarland(host, on) {
+  if (!host) return;
+  let g = host.querySelector(":scope > .garland");
+  if (!on) { if (g) g.remove(); return; }
+  if (!g) { g = document.createElement("div"); g.className = "garland"; g.setAttribute("aria-hidden", "true"); host.prepend(g); }
+  const w = host.clientWidth;
+  if (!w || +g.dataset.gw === w) return;
+  g.dataset.gw = w;
+  const n = Math.max(2, Math.round(w / 120)), seg = w / n, sag = 9, cols = ["#ffcf8a", "#ffb36b", "#ffe6b8", "#ff9f6b", "#f6d38f"];
+  let path = "M0 3", bulbs = "", c = 0;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * seg;
+    path += ` Q ${x0 + seg / 2} ${3 + sag * 2} ${x0 + seg} 3`;
+    for (let k = 1; k <= 3; k++) {
+      const t = k / 4, x = x0 + seg * t, y = 3 + 4 * t * (1 - t) * sag;
+      bulbs += `<i style="left:${(x - 3.5).toFixed(1)}px;top:${(y + 3).toFixed(1)}px;--c:${cols[c++ % cols.length]};animation-delay:${(Math.random() * 2.6).toFixed(2)}s"></i>`;
+    }
+  }
+  g.innerHTML = `<svg viewBox="0 0 ${w} 36" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="#3b2a1f" stroke-width="1.6"/></svg>${bulbs}`;
+}
+
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
@@ -447,7 +492,7 @@ const THEMES = {
   warm:        {bg:"#14100c",card:"#261e18",hi:"#2e251d",line:"#3d3127",text:"#f8f0e6",muted:"#b7a594",accent:"#e4a85e",onaccent:"#261402",primary:"#e4a85e",onprimary:"#261402",glow:"#2d2216"},
   light:       {bg:"#f5f0e6",card:"#ffffff",hi:"#f3ece0",line:"#e2d9c6",text:"#1e1a15",muted:"#7b7264",accent:"#a8823a",onaccent:"#ffffff",primary:"#1e1a15",onprimary:"#fffaf1",glow:"#fffdf7"},
   christmas:   {bg:"#08130f",card:"#152620",hi:"#1a2e25",line:"#243c31",text:"#f8f4ea",muted:"#a7b6ad",accent:"#d8b56a",onaccent:"#1d1505",primary:"#a8323e",onprimary:"#ffffff",glow:"#123326",snow:true},
-  nicholas:    {bg:"#060a1c",card:"#111a3f",hi:"#18224f",line:"#26336b",text:"#f7f2e6",muted:"#a9b3d6",accent:"#f3c86b",onaccent:"#231603",primary:"#c0283d",onprimary:"#fff6ea",glow:"#1d2b6e",snow:true},
+  nicholas:    {bg:"#1c1512",card:"#2a201b",hi:"#33281f",line:"#47382c",text:"#f3e7d6",muted:"#b8a593",accent:"#d9a066",onaccent:"#2a1a0d",primary:"#9e4a40",onprimary:"#f8ecdc",glow:"#2a1f18",snow:true},
   easter:      {bg:"#120f0d",card:"#231d19",hi:"#2b241f",line:"#3a302a",text:"#faf4ea",muted:"#b5a89b",accent:"#dcae45",onaccent:"#221702",primary:"#b8483a",onprimary:"#ffffff",glow:"#2a1d14"},
   trinity:     {bg:"#0c120b",card:"#182317",hi:"#1e2b1c",line:"#2a3a27",text:"#f3f7ee",muted:"#a2b29b",accent:"#9ad66f",onaccent:"#0d1a06",primary:"#3f9a4a",onprimary:"#ffffff",glow:"#16301a"},
   independence:{bg:"#0a1120",card:"#16223b",hi:"#1c2a48",line:"#27375c",text:"#f3f6fc",muted:"#9ca9c4",accent:"#ffd34d",onaccent:"#1d1500",primary:"#2f63c8",onprimary:"#ffffff",glow:"#152a52"}
@@ -467,6 +512,36 @@ function festive(t){
   if(day>=D(8,20)&&day<=D(8,25)) return "independence";
   return "green";
 }
+/* ---------- палітри Миколаївської теми ---------- */
+const NK_PAL = {
+  ice: { base: { bg: "#0a1120", panel: "#0d1628", card: "#111b30", hi: "#18243c", line: "#24324d", text: "#eef3fb", muted: "#9aa8c2", accent: "#a6d3ff", onaccent: "#08182c", primary: "#ffffff", onprimary: "#0b1630", glow: "#122646" },
+    nk: { glow1: "rgba(150,200,255,.14)", glow2: "rgba(80,130,255,.16)", title: "linear-gradient(180deg,#ffffff 10%,#bfe0ff 100%)",
+      card: "linear-gradient(165deg,#16233d 0%,#111b30 60%,#0d1628 100%)", edge: "rgba(166,211,255,.18)", "edge-strong": "rgba(166,211,255,.38)",
+      soft: "#dbe9fb", price: "linear-gradient(180deg,#ffffff,#e3ecf8)", "price-text": "#0b1630", "price-shadow": "rgba(0,0,0,.5)",
+      btn: "linear-gradient(180deg,#eaf6ff 0%,#b4dbff 55%,#8cc4f5 100%)", "btn-text": "#0a1a30" } },
+  wine: { base: { bg: "#13070c", panel: "#1a0a10", card: "#200c14", hi: "#2b131e", line: "#3b1c29", text: "#f8ece4", muted: "#c4a3a9", accent: "#e8c58c", onaccent: "#2a1706", primary: "#f6e8cf", onprimary: "#5a1020", glow: "#3b1020" },
+    nk: { glow1: "rgba(232,197,140,.12)", glow2: "rgba(170,30,60,.28)", title: "linear-gradient(180deg,#fbefd6 10%,#e2bd78 100%)",
+      card: "linear-gradient(165deg,#2b1220 0%,#200c14 60%,#190910 100%)", edge: "rgba(232,197,140,.18)", "edge-strong": "rgba(232,197,140,.4)",
+      soft: "#f1dcc0", price: "linear-gradient(180deg,#fbf2e0,#ecd9b6)", "price-text": "#5a1020", "price-shadow": "rgba(0,0,0,.55)",
+      btn: "linear-gradient(180deg,#f6e2b4 0%,#e2bd78 55%,#c99a4c 100%)", "btn-text": "#2a1706" } },
+  copper: { base: { bg: "#0e0e11", panel: "#131317", card: "#17171c", hi: "#1f1f26", line: "#2c2c35", text: "#f4efe7", muted: "#aaa39a", accent: "#dca87a", onaccent: "#2a160a", primary: "#f3ece1", onprimary: "#2a1a10", glow: "#221b16" },
+    nk: { glow1: "rgba(220,168,122,.13)", glow2: "rgba(120,140,200,.10)", title: "linear-gradient(180deg,#f8ecdf 10%,#dca87a 100%)",
+      card: "linear-gradient(165deg,#1f1f26 0%,#17171c 60%,#131317 100%)", edge: "rgba(220,168,122,.16)", "edge-strong": "rgba(220,168,122,.38)",
+      soft: "#ecdccb", price: "linear-gradient(180deg,#f8f2e8,#e6dccb)", "price-text": "#2a1a10", "price-shadow": "rgba(0,0,0,.5)",
+      btn: "linear-gradient(180deg,#f3d2b0 0%,#dca87a 55%,#bf8352 100%)", "btn-text": "#2a160a" } },
+  classic: { base: { bg: "#0a1124", panel: "#0d152d", card: "#111b36", hi: "#182443", line: "#253256", text: "#f6f1e7", muted: "#a3acc6", accent: "#e8c57e", onaccent: "#24170a", primary: "#f7f1e3", onprimary: "#a51d34", glow: "#14234d" },
+    nk: { glow1: "rgba(232,197,126,.12)", glow2: "rgba(60,100,220,.18)", title: "linear-gradient(180deg,#ffffff 10%,#f1dfb8 100%)",
+      card: "linear-gradient(165deg,#17234a 0%,#111b36 60%,#0d152d 100%)", edge: "rgba(255,255,255,.10)", "edge-strong": "rgba(232,197,126,.4)",
+      soft: "#efe6d3", price: "linear-gradient(180deg,#fffaf0,#efe6d3)", "price-text": "#a51d34", "price-shadow": "rgba(0,0,0,.5)",
+      btn: "linear-gradient(180deg,#e24b5f 0%,#c22c42 55%,#9e1c31 100%)", "btn-text": "#fff6ea" } },
+};
+let NK_CHOICE = "classic";
+function applyNk() {
+  const P = NK_PAL[NK_CHOICE] || NK_PAL.classic, r = document.documentElement.style;
+  for (const [k, v] of Object.entries(P.base)) r.setProperty("--" + k, v);
+  for (const [k, v] of Object.entries(P.nk)) r.setProperty("--nk-" + k, v);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = P.base.bg;
+}
 /* тема - та сама, що зараз на касі в НК (каса сама кладе її в базу); поки не знаємо - за святами */
 let theme = null, themeKey = null;
 function applyTheme(key){
@@ -474,6 +549,8 @@ function applyTheme(key){
   if(key===themeKey) return;
   themeKey=key; theme=THEMES[key];
   document.documentElement.classList.toggle("nk-nicholas", key==="nicholas");
+  nkGarland(document.querySelector("header"), key==="nicholas");
+  if(key==="nicholas") applyNk();
   NKFX.mode(theme.snow ? (key==="nicholas" ? "nicholas" : "snow") : null);
   for(const [k,v] of Object.entries(theme)) if(typeof v==="string") document.documentElement.style.setProperty("--"+k,v);
   document.querySelector('meta[name=theme-color]').content = theme.bg;
@@ -598,6 +675,28 @@ function cardHTML(it, delay){
   return `<div class="card" data-id="${it.id}" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}</div>
     <div class="info"><div class="name">${esc(it.name)}</div><div class="bt"><div class="price" data-id="${it.id}">${money(it.price)}</div>${addBtn(it.id)}</div></div></div>`;
 }
+let lastQuery="", revealObs=null;
+function reveal(list){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  if(revealObs) revealObs.disconnect();
+  const vh=innerHeight;
+  let first=0;
+  list.querySelectorAll(".card").forEach(c=>{
+    if(c.getBoundingClientRect().top < vh+40){ c.style.animationDelay=Math.min(first++,12)*40+"ms"; return; }
+    c.classList.add("wait"); c.style.animationDelay="";
+  });
+  let batch=0, bt=0;
+  revealObs=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const c=e.target; revealObs.unobserve(c);
+      clearTimeout(bt); bt=setTimeout(()=>batch=0,120);
+      c.style.animationDelay=Math.min(batch++,6)*45+"ms";
+      c.classList.remove("wait"); c.classList.add("show");
+    });
+  },{rootMargin:"0px 0px -30px 0px"});
+  list.querySelectorAll(".card.wait").forEach(c=>revealObs.observe(c));
+}
 function render(changed){
   const gs=groups(), list=$("#list");
   if(!gs.length){
@@ -607,7 +706,10 @@ function render(changed){
   let n=0;
   list.innerHTML = gs.map((g,i)=>`<section id="${slug(g.name,i)}"><h2>${esc(g.name)} <small>${g.items.length}</small></h2>
     <div class="grid">${g.items.map(it=>cardHTML(it, firstRender? Math.min(n++,14)*35 : 0)).join("")}</div></section>`).join("");
-  if(!firstRender) list.querySelectorAll(".card").forEach(c=>c.style.animation="none");
+  const anim = firstRender || query!==lastQuery;
+  lastQuery=query;
+  if(!anim) list.querySelectorAll(".card").forEach(c=>c.style.animation="none");
+  else reveal(list);
   firstRender=false;
   $("#chips").innerHTML = gs.map((g,i)=>`<button class="chip" data-t="${slug(g.name,i)}">${esc(g.name)}</button>`).join("");
   $("#chips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
@@ -677,7 +779,16 @@ function renderBag(bump){
   const n = lines.reduce((s,l)=>s+l.q,0), sum = lines.reduce((s,l)=>s+l.q*Number(l.it.price),0) - comboSave().save;
   b.classList.toggle("hide", !n || !!bagSheet);
   document.body.classList.toggle("hasbag", !!n);
-  b.innerHTML = `<span class="n">${n}</span><span class="g">Мій кошик</span><span>${money(sum)}</span>`;
+  const was = b.dataset.sum!==undefined ? Number(b.dataset.sum) : null;
+  b.dataset.sum = sum;
+  b.innerHTML = `<span class="n">${n}</span><span class="g">Мій кошик</span><span>${money(was!==null && was!==sum ? was : sum)}</span>`;
+  if(was!==null && was!==sum && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const el=b.lastElementChild, t0=performance.now();
+    const f=now=>{ const k=Math.min(1,(now-t0)/600), e=1-Math.pow(1-k,3);
+      if(Number(b.dataset.sum)!==sum || !el.isConnected) return;
+      el.textContent=money(Math.round(was+(sum-was)*e)); if(k<1) requestAnimationFrame(f); else el.textContent=money(sum); };
+    requestAnimationFrame(f);
+  }
   if(bump){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
   if(bagSheet) drawBagSheet();
 }
@@ -804,6 +915,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(
 setInterval(setStatus, 60000);
 
 NKFX.init($("#snow"));
+addEventListener("resize", ()=>nkGarland(document.querySelector("header"), themeKey==="nicholas"));
 NKFX.onGift = ()=>{ const d=new Date(); toast(d.getMonth()===11 && d.getDate()===6 ? "🎁 З Днем святого Миколая!" : "🎁 Святий Миколай уже близько!"); };
 
 </script>

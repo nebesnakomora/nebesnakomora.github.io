@@ -784,7 +784,7 @@ function renderBag(bump){
   b.innerHTML = `<span class="n">${n}</span><span class="g">Мій кошик</span><span>${money(was!==null && was!==sum ? was : sum)}</span>`;
   if(was!==null && was!==sum && !matchMedia("(prefers-reduced-motion: reduce)").matches){
     const el=b.lastElementChild, t0=performance.now();
-    const f=now=>{ const k=Math.min(1,(now-t0)/600), e=1-Math.pow(1-k,3);
+    const f=now=>{ const k=Math.min(1,(now-t0)/1000), e=1-Math.pow(1-k,4);
       if(Number(b.dataset.sum)!==sum || !el.isConnected) return;
       el.textContent=money(Math.round(was+(sum-was)*e)); if(k<1) requestAnimationFrame(f); else el.textContent=money(sum); };
     requestAnimationFrame(f);

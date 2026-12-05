@@ -195,6 +195,48 @@ main,header,.duty,.combo{position:relative;z-index:2}
 .combo .lab{white-space:nowrap}
 @media(max-width:560px){.combo button{width:100%;padding:11px}}
 .bl.cmb{color:var(--accent);font-weight:700;justify-content:space-between;border-bottom:1px dashed var(--line)}
+
+/* ================= Миколаївська тема: преміум ================= */
+.greet{display:none}
+.drift{display:none}
+html.nk-nicholas body{background:
+  radial-gradient(70% 45% at 92% -6%,rgba(243,200,107,.20),transparent 62%),
+  radial-gradient(70% 45% at 0% 0%,rgba(76,108,255,.24),transparent 62%),
+  radial-gradient(120% 60% at 50% -10%,var(--glow) 0%,var(--bg) 62%) fixed,var(--bg);
+  padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+html.nk-nicholas body.hasbag{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+html.nk-nicholas h1{background:linear-gradient(180deg,#fff7e0 10%,#f3c86b 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(243,200,107,.25))}
+html.nk-nicholas header{padding-bottom:34px}
+html.nk-nicholas .greet{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.01em}
+html.nk-nicholas .greet[hidden]{display:none}
+html.nk-nicholas .logo{border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:0 0 0 1px rgba(243,200,107,.15),0 12px 34px -10px rgba(243,200,107,.45)}
+html.nk-nicholas .duty,html.nk-nicholas .combo,html.nk-nicholas .card,html.nk-nicholas .search,html.nk-nicholas .chip{
+  border-color:color-mix(in srgb,var(--accent) 20%,var(--line))}
+html.nk-nicholas .duty,html.nk-nicholas .combo,html.nk-nicholas .card{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 34px -22px rgba(0,0,0,.9)}
+html.nk-nicholas .duty:after,html.nk-nicholas .combo:after{content:"";position:absolute;left:0;right:0;top:0;height:14px;z-index:1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d9e4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H160V7C152 9 148 13 141 12C134 11 133 6 124 7C115 8 114 14 104 14C95 14 95 8 86 8C78 8 77 12 68 12C59 12 58 6 49 6C40 6 39 13 29 13C20 13 19 7 11 7C6 7 3 8 0 9Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:160px 14px;pointer-events:none;
+  border-top-left-radius:inherit;border-top-right-radius:inherit;filter:drop-shadow(0 0 .7px rgba(10,22,70,.95)) drop-shadow(0 2px 2px rgba(0,0,20,.4))}
+html.nk-nicholas .combo{position:relative;padding-top:20px}
+html.nk-nicholas .duty{padding-top:20px}
+html.nk-nicholas .price{background:linear-gradient(180deg,#e04257,#a81d31);color:#fff6ea;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 14px -6px rgba(192,40,61,.75)}
+html.nk-nicholas .chip.on,html.nk-nicholas .call,html.nk-nicholas .combo button,html.nk-nicholas #bag,html.nk-nicholas .add.in{
+  background:linear-gradient(180deg,#f8d98e,#e2ad4c);color:#231603;border-color:transparent}
+html.nk-nicholas .call{box-shadow:0 8px 20px -10px rgba(243,200,107,.7)}
+html.nk-nicholas #bag{overflow:hidden;box-shadow:0 18px 40px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,236,190,.4) inset}
+html.nk-nicholas #bag:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-120%);animation:sheen 6s ease-in-out infinite}
+html.nk-nicholas #bag:before{content:"";position:absolute;left:8px;right:8px;top:-1px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='18' viewBox='0 0 240 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23cfdcfb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 18V12C14 6 26 5 40 9C52 12 60 4 76 4C92 4 98 11 112 11C126 11 132 3 150 3C166 3 172 10 186 10C200 10 208 5 222 6C230 7 236 9 240 11V18Z' fill='url%28%23g%29'/%3E%3C/svg%3E") repeat-x;background-size:120px 9px;opacity:.95}
+@keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+html.nk-nicholas .pic.photo{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 0 0 1px rgba(243,200,107,.12)}
+html.nk-nicholas canvas#snow{z-index:4}
+html.nk-nicholas .drift{display:block;position:fixed;left:0;right:0;bottom:0;height:46px;z-index:3;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='90' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e8efff' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23b9c9f2' stop-opacity='.9'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23d5e1fd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 90V46C90 22 170 30 260 44C350 58 420 26 520 24C620 22 690 52 790 50C890 48 950 20 1050 22C1120 24 1170 36 1200 44V90Z' fill='url%28%23a%29'/%3E%3Cpath d='M0 90V64C80 50 150 48 240 60C330 72 400 52 500 50C610 48 660 70 760 68C860 66 930 48 1030 50C1100 52 1160 62 1200 66V90Z' fill='url%28%23b%29'/%3E%3C/svg%3E");background-size:100% 100%;filter:drop-shadow(0 -4px 10px rgba(150,180,255,.18))}
+html.nk-nicholas h2{color:#fff3d6}
+html.nk-nicholas .pop .sh{border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -227,10 +269,170 @@ main,header,.duty,.combo{position:relative;z-index:2}
   </main>
   <footer id="foot"></footer>
 </div>
+<div class="drift" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 <button id="bag" class="hide"></button>
 
 <script>
+/* ---------- святкові ефекти: сніжинки, подарунки, іскри (спільне для меню й каси) ---------- */
+const NKFX = (() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cv = null, ctx = null, W = 0, H = 0, dpr = 1, raf = null, mode = null;
+  let flakes = [], gifts = [], parts = [], sprites = [], nextGift = 0, last = 0;
+  const api = { onGift: null };
+
+  function size() {
+    if (!cv) return;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  // сніжинка-кристал: шість променів із гілочками, малюємо раз і далі лише копіюємо
+  function crystal(r) {
+    const s = Math.ceil(r * 2 + 6), c = document.createElement("canvas");
+    c.width = c.height = s * dpr;
+    const g = c.getContext("2d");
+    g.scale(dpr, dpr); g.translate(s / 2, s / 2);
+    g.lineCap = "round"; g.lineJoin = "round";
+    const lw = Math.max(0.8, r * 0.13);
+    const arms = () => {
+      for (let k = 0; k < 6; k++) {
+        g.save(); g.rotate(k * Math.PI / 3);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r);
+        for (const [p, l] of [[0.45, 0.32], [0.72, 0.24]]) {
+          g.moveTo(0, -r * p); g.lineTo(-r * l, -r * p - r * l * 0.9);
+          g.moveTo(0, -r * p); g.lineTo(r * l, -r * p - r * l * 0.9);
+        }
+        g.stroke(); g.restore();
+      }
+    };
+    // темний контур - щоб сніжинку було видно й на білих фото товарів
+    g.strokeStyle = "rgba(14,26,70,.7)"; g.lineWidth = lw + 1.6; arms();
+    g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16) + 0.8, 0, 6.283); g.fillStyle = "rgba(14,26,70,.7)"; g.fill();
+    g.shadowColor = "rgba(190,215,255,.8)"; g.shadowBlur = Math.max(1.5, r * 0.3);
+    g.strokeStyle = "rgba(255,255,255,.97)"; g.lineWidth = lw; arms();
+    g.beginPath(); g.arc(0, 0, Math.max(0.8, r * 0.16), 0, 6.283); g.fillStyle = "#fff"; g.fill();
+    return { c, s };
+  }
+  function seed() {
+    sprites = [3, 4.5, 6, 8].map(crystal);
+    flakes = [];
+    const n = Math.round(Math.min(mode === "nicholas" ? 60 : 70, W * H / 13000));
+    for (let i = 0; i < n; i++) flakes.push(newFlake(Math.random() * H));
+  }
+  function newFlake(y) {
+    const t = Math.random();
+    if (mode !== "nicholas" || t < 0.45) {            // далекий план: дрібні крапки
+      return { dot: true, x: Math.random() * W, y, r: 0.7 + Math.random() * 1.6, vy: 0.25 + Math.random() * 0.45,
+               w: Math.random() * 6.3, o: 0.25 + Math.random() * 0.5 };
+    }
+    const near = t > 0.9;                              // ближній план: великі, швидші
+    const sp = near ? 2 + (Math.random() < 0.5 ? 1 : 0) : Math.floor(Math.random() * 2);
+    return { dot: false, sp, x: Math.random() * W, y, vy: (near ? 0.9 : 0.45) + Math.random() * 0.5,
+             w: Math.random() * 6.3, rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.02,
+             o: near ? 0.75 + Math.random() * 0.2 : 0.5 + Math.random() * 0.35 };
+  }
+  const GIFT_COLS = [["#c0283d", "#f3c86b"], ["#1f4fa8", "#f3c86b"], ["#f3c86b", "#c0283d"], ["#0f7a5a", "#f6e7c8"], ["#7b2fbf", "#f3c86b"]];
+  function spawnGift() {
+    const [box, rib] = GIFT_COLS[Math.floor(Math.random() * GIFT_COLS.length)];
+    const s = 26 + Math.random() * 12;
+    gifts.push({ x: 30 + Math.random() * (W - 60), y: -50, s, vy: 0.9 + Math.random() * 0.5, w: Math.random() * 6.3,
+                 rot: (Math.random() - 0.5) * 0.4, box, rib });
+  }
+  function drawGift(g) {
+    const s = g.s, h = s * 0.8;
+    ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.rot + Math.sin(g.w) * 0.18);
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    const rr = (x, y, w, hh, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r);
+      ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+    ctx.fillStyle = g.box; rr(-s / 2, -h / 2 + s * 0.12, s, h, s * 0.12); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "rgba(255,255,255,.16)"; rr(-s / 2, -h / 2 + s * 0.12, s, h * 0.35, s * 0.12); ctx.fill();
+    ctx.fillStyle = g.box; ctx.filter = "brightness(1.15)"; rr(-s * 0.56, -h / 2, s * 1.12, s * 0.26, s * 0.08); ctx.fill(); ctx.filter = "none";
+    ctx.fillStyle = g.rib;
+    ctx.fillRect(-s * 0.09, -h / 2, s * 0.18, h + s * 0.12);
+    ctx.fillRect(-s * 0.56, -h / 2 + s * 0.06, s * 1.12, s * 0.12);
+    ctx.beginPath(); ctx.ellipse(-s * 0.17, -h / 2 - s * 0.08, s * 0.18, s * 0.11, -0.5, 0, 6.283);
+    ctx.ellipse(s * 0.17, -h / 2 - s * 0.08, s * 0.18, s * 0.11, 0.5, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  function burst(x, y, cols) {
+    if (reduce || !ctx) return;
+    cols = cols || ["#f3c86b", "#ffffff", "#ffd98a"];
+    for (let i = 0; i < 40; i++) {
+      const a = Math.random() * 6.283, v = 2 + Math.random() * 5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.5, r: 1.6 + Math.random() * 2.6, t: Math.random() * 0.15,
+                   c: cols[i % cols.length], star: i % 3 === 0 });
+    }
+    kick();
+  }
+  function loop(ts) {
+    raf = null;
+    if (!ctx) return;
+    const dt = Math.min(3, last ? (ts - last) / 16.7 : 1); last = ts;
+    ctx.clearRect(0, 0, W, H);
+    if (mode && !document.hidden) {
+      for (const f of flakes) {
+        f.y += f.vy * dt; f.w += 0.012 * dt; f.x += Math.sin(f.w) * 0.35 * dt;
+        if (f.y > H + 12) Object.assign(f, newFlake(-12));
+        ctx.globalAlpha = f.o;
+        if (f.dot) {
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = "#fff"; ctx.fill();
+          if (mode === "nicholas") { ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(14,26,70,.55)"; ctx.stroke(); }
+        }
+        else {
+          f.rot += f.vr * dt;
+          const { c, s } = sprites[f.sp];
+          ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.drawImage(c, -s / 2, -s / 2, s, s); ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (mode === "nicholas") {
+        if (!nextGift) nextGift = ts + 6000 + Math.random() * 8000;
+        if (ts > nextGift && gifts.length < 2) { spawnGift(); nextGift = ts + 16000 + Math.random() * 22000; }
+        gifts = gifts.filter(g => g.y < H + 60);
+        for (const g of gifts) { g.y += g.vy * dt; g.w += 0.03 * dt; g.x += Math.sin(g.w) * 0.6 * dt; drawGift(g); }
+      }
+    }
+    parts = parts.filter(p => p.t < 1);
+    for (const p of parts) {
+      p.t += 0.022 * dt; p.vy += 0.16 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      ctx.globalAlpha = Math.max(0, 1 - p.t); ctx.fillStyle = p.c;
+      if (p.star) { ctx.font = `${p.r * 4}px serif`; ctx.fillText("✦", p.x, p.y); }
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    if (mode || parts.length) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
+  // натиснули на подарунок — він розкривається іскрами (на кнопки й товари не впливає)
+  addEventListener("pointerdown", e => {
+    if (mode !== "nicholas") return;
+    const g = gifts.find(g => Math.abs(e.clientX - g.x) < g.s * 0.8 && Math.abs(e.clientY - g.y) < g.s * 0.8);
+    if (!g) return;
+    gifts = gifts.filter(x => x !== g);
+    burst(g.x, g.y, [g.box, g.rib, "#ffffff"]);
+    if (api.onGift) api.onGift();
+  }, { passive: true });
+  addEventListener("resize", () => { size(); if (mode) seed(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && mode) kick(); });
+
+  api.init = canvas => { cv = canvas; size(); if (mode) { seed(); kick(); } };
+  api.mode = m => {
+    m = reduce ? null : m;
+    if (m === mode) return;
+    mode = m; gifts = []; nextGift = 0;
+    if (!ctx) size();
+    if (mode) seed(); else if (ctx) ctx.clearRect(0, 0, W, H);
+    kick();
+  };
+  api.burst = burst;
+  api.gift = () => { if (mode === "nicholas") { spawnGift(); gifts[gifts.length - 1].y = 120 + Math.random() * 200; } };
+  api.size = () => ({ W, H });
+  return api;
+})();
+
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
@@ -245,7 +447,7 @@ const THEMES = {
   warm:        {bg:"#14100c",card:"#261e18",hi:"#2e251d",line:"#3d3127",text:"#f8f0e6",muted:"#b7a594",accent:"#e4a85e",onaccent:"#261402",primary:"#e4a85e",onprimary:"#261402",glow:"#2d2216"},
   light:       {bg:"#f5f0e6",card:"#ffffff",hi:"#f3ece0",line:"#e2d9c6",text:"#1e1a15",muted:"#7b7264",accent:"#a8823a",onaccent:"#ffffff",primary:"#1e1a15",onprimary:"#fffaf1",glow:"#fffdf7"},
   christmas:   {bg:"#08130f",card:"#152620",hi:"#1a2e25",line:"#243c31",text:"#f8f4ea",muted:"#a7b6ad",accent:"#d8b56a",onaccent:"#1d1505",primary:"#a8323e",onprimary:"#ffffff",glow:"#123326",snow:true},
-  nicholas:    {bg:"#0a0f1e",card:"#17223d",hi:"#1d2a4a",line:"#283860",text:"#f2f5fc",muted:"#9aa7c4",accent:"#e9c46a",onaccent:"#1d1503",primary:"#2f63c8",onprimary:"#ffffff",glow:"#14214a",snow:true},
+  nicholas:    {bg:"#060a1c",card:"#111a3f",hi:"#18224f",line:"#26336b",text:"#f7f2e6",muted:"#a9b3d6",accent:"#f3c86b",onaccent:"#231603",primary:"#c0283d",onprimary:"#fff6ea",glow:"#1d2b6e",snow:true},
   easter:      {bg:"#120f0d",card:"#231d19",hi:"#2b241f",line:"#3a302a",text:"#faf4ea",muted:"#b5a89b",accent:"#dcae45",onaccent:"#221702",primary:"#b8483a",onprimary:"#ffffff",glow:"#2a1d14"},
   trinity:     {bg:"#0c120b",card:"#182317",hi:"#1e2b1c",line:"#2a3a27",text:"#f3f7ee",muted:"#a2b29b",accent:"#9ad66f",onaccent:"#0d1a06",primary:"#3f9a4a",onprimary:"#ffffff",glow:"#16301a"},
   independence:{bg:"#0a1120",card:"#16223b",hi:"#1c2a48",line:"#27375c",text:"#f3f6fc",muted:"#9ca9c4",accent:"#ffd34d",onaccent:"#1d1500",primary:"#2f63c8",onprimary:"#ffffff",glow:"#152a52"}
@@ -271,6 +473,8 @@ function applyTheme(key){
   if(!THEMES[key]) key = festive(new Date());
   if(key===themeKey) return;
   themeKey=key; theme=THEMES[key];
+  document.documentElement.classList.toggle("nk-nicholas", key==="nicholas");
+  NKFX.mode(theme.snow ? (key==="nicholas" ? "nicholas" : "snow") : null);
   for(const [k,v] of Object.entries(theme)) if(typeof v==="string") document.documentElement.style.setProperty("--"+k,v);
   document.querySelector('meta[name=theme-color]').content = theme.bg;
   document.documentElement.style.colorScheme = key==="light" ? "light" : "dark";
@@ -283,6 +487,17 @@ function applyTheme(key){
     if(!lg.dataset.svg) lg.dataset.svg = lg.innerHTML;
     lg.innerHTML = fest ? `<img src="kasa/fest/${key}_logo.png" alt="">` : lg.dataset.svg;
   }
+}
+
+/* ---------- привітання в Миколаївській темі ---------- */
+function renderGreet(){
+  const el=document.getElementById("greet"); if(!el) return;
+  if(themeKey!=="nicholas"){ el.hidden=true; return; }
+  const d=new Date(), y=d.getFullYear(), today=new Date(y,d.getMonth(),d.getDate()), feast=new Date(y,11,6);
+  const n=Math.round((feast-today)/864e5);
+  el.textContent = n===0 ? "🎁 З Днем святого Миколая!" : n===1 ? "✨ Завтра - День святого Миколая" :
+                   n>1 && n<10 ? `✨ До Дня святого Миколая - ${n} ${n<5?"дні":"днів"}` : "✨ Святковий час святого Миколая";
+  el.hidden=false;
 }
 
 /* ---------- Телеграм ---------- */
@@ -588,31 +803,9 @@ setInterval(()=>{ if(!document.hidden) refresh(); }, REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
 setInterval(setStatus, 60000);
 
-/* ---------- сніг (у темах Миколая й Різдва) ---------- */
-(function(){
-  const cv=$("#snow");
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ cv.remove(); return; }
-  const ctx=cv.getContext("2d"); let W,H,fl=[], was=false;
-  const dpr=Math.min(devicePixelRatio||1,2);
-  function size(){ W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+"px"; cv.style.height=H+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); }
-  size(); addEventListener("resize",size);
-  const N=Math.round(Math.min(70, W*H/14000));
-  for(let i=0;i<N;i++) fl.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.2,s:.25+Math.random()*.7,w:Math.random()*6.28,o:.25+Math.random()*.55});
-  (function tick(){
-    const on = theme && theme.snow;
-    if(!on && was){ ctx.clearRect(0,0,W,H); }
-    was = on;
-    if(on && !document.hidden){
-      ctx.clearRect(0,0,W,H);
-      for(const f of fl){
-        f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.35;
-        if(f.y>H+5){ f.y=-5; f.x=Math.random()*W; }
-        ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fillStyle=`rgba(255,255,255,${f.o})`; ctx.fill();
-      }
-    }
-    requestAnimationFrame(tick);
-  })();
-})();
+NKFX.init($("#snow"));
+NKFX.onGift = ()=>{ const d=new Date(); toast(d.getMonth()===11 && d.getDate()===6 ? "🎁 З Днем святого Миколая!" : "🎁 Святий Миколай уже близько!"); };
+
 </script>
 </body>
 </html>

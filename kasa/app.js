@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.9";
+const APP_VERSION = "телефон 3.10";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -44,20 +44,32 @@ const NUM_RE = /^([+−-]?)(\d[\d   ]*(?:,\d+)?)(\s?(?:₴|%|шт|тов\.)?)$/;
 function tween(ms, step) {
   const t0 = performance.now();
   return new Promise(res => {
-    const f = now => { const k = Math.min(1, (now - t0) / ms); step(1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(f); else res(); };
+    const f = now => { const k = Math.min(1, (now - t0) / ms); step(1 - Math.pow(1 - k, 4)); if (k < 1) requestAnimationFrame(f); else res(); };
     requestAnimationFrame(f);
   });
 }
 function countUp(root, sel = ".kpi b,[data-cnt]") {
   if (!root || !MOTION()) return;
-  root.querySelectorAll(sel).forEach(el => {
+  root.querySelectorAll(sel).forEach((el, n) => {
     const txt = el.textContent.trim(), m = txt.match(NUM_RE);
-    if (!m) return;
-    const to = Number(m[2].replace(/[   ]/g, "").replace(",", "."));
-    if (!(to > 0)) return;
-    const frac = m[2].includes(",");
-    tween(900, k => { el.textContent = m[1] + (frac ? short(to * k) : short(Math.round(to * k))) + m[3]; }).then(() => { el.textContent = txt; });
+    if (!m || !(Number(m[2].replace(/[   ]/g, "").replace(",", ".")) > 0)) return;
+    odometer(el, txt, n * 60);
   });
+}
+/* «барабан»: кожна цифра плавно прокручується до свого значення */
+function odometer(el, txt, delay = 0) {
+  let pos = 0;
+  const digits = [...txt].filter(c => /\d/.test(c)).length;
+  el.innerHTML = [...txt].map(c => {
+    if (!/\d/.test(c)) return `<span class="odl">${esc(c)}</span>`;
+    const k = pos++;
+    return `<span class="od"><span class="odc" data-d="${c}" style="transition-delay:${delay + k * 70}ms">${"0123456789".split("").map(x => `<i>${x}</i>`).join("")}</span></span>`;
+  }).join("");
+  el.setAttribute("aria-label", txt);
+  void el.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll(".odc").forEach(c => c.style.transform = `translateY(${-c.dataset.d * 10}%)`)));
+  clearTimeout(el._odo);
+  el._odo = setTimeout(() => { if (el.querySelector(".odc")) el.textContent = txt; }, 1700 + delay + digits * 70);
 }
 function animIn(root) { stagger(root); countUp(root); }
 const disc = p => Math.floor(num(p) * 0.85 + 0.5);
@@ -449,7 +461,7 @@ function renderHeader() {
   b.dataset.v = bal;
   if (was !== undefined && Number(was) !== bal && MOTION()) {
     const from = Number(was);
-    tween(700, k => { b.textContent = money(Math.round((from + (bal - from) * k) * 100) / 100); }).then(() => { if (Number(b.dataset.v) === bal) b.textContent = money(bal); });
+    tween(1100, k => { b.textContent = money(Math.round((from + (bal - from) * k) * 100) / 100); }).then(() => { if (Number(b.dataset.v) === bal) b.textContent = money(bal); });
   } else b.textContent = money(bal);
   const dot = $("#hdr-dot"), st = $("#hdr-st");
   const pend = outbox.filter(o => !o.error).length;

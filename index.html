@@ -249,6 +249,24 @@ section h2{transition:opacity .4s,transform .4s}
 .pic img.in{filter:blur(0)}
 .pic.cut img.in{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 #bag span:last-child{font-variant-numeric:tabular-nums}
+/* ---------- дизайн 3.0 (як каса): рівний фон, без рамок, тихі кнопки ---------- */
+[hidden]{display:none!important}
+body{background:var(--bg)}
+.card{background:var(--card);border-color:transparent}
+.card.inbag{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:none}
+.pic{background:none}
+.pic .mono{opacity:.45}
+.duty{background:var(--card);border-color:transparent}
+.combo{background:var(--card);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.search{border-color:color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px}
+.chip{border-color:transparent;font-weight:500}
+.add,.cst .m,.st button,.btn2,.pop .x{border-color:transparent;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.add.in{background:var(--accent)}
+.price{font-weight:700}
+.tot b{font-weight:700}
+.logo{box-shadow:none;border-color:color-mix(in srgb,var(--accent) 22%,var(--line))}
+.pop .sh{border-color:transparent;background:var(--card)}
+#bag{box-shadow:0 12px 30px -14px rgba(0,0,0,.6);font-weight:700}
 </style>
 </head>
 <body>

@@ -267,6 +267,12 @@ body{background:var(--bg)}
 .logo{box-shadow:none;border-color:color-mix(in srgb,var(--accent) 22%,var(--line))}
 .pop .sh{border-color:transparent;background:var(--card)}
 #bag{box-shadow:0 12px 30px -14px rgba(0,0,0,.6);font-weight:700}
+/* картка чергових: кожна людина - один рядок (ім'я зліва, телефон справа), тихі кнопки дзвінка */
+.duty:before{display:none}
+.person{flex-wrap:nowrap}
+.person .who{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person .call{min-width:0;flex:none;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);
+  padding:9px 12px;font-size:13.5px;font-weight:600}
 </style>
 </head>
 <body>

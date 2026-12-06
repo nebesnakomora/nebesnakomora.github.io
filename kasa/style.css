@@ -408,3 +408,10 @@ nav.tabs{background:var(--panel)}
 .gt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 4px 0}
 .menu-list.rare button{color:var(--danger)}
 .menu-list.rare svg{color:var(--danger)}
+/* телефон 3.15: сторінка завжди на висоту екрана - нижня панель не підскакує на коротких вкладках («Ще») */
+html,body{min-height:100%}
+main{min-height:calc(100vh - 56px)}
+@supports (height:100lvh){main{min-height:calc(100lvh - 56px)}}
+/* назва в шапці: без жодних ефектів, які на iPhone могли б її розмити */
+header h1{filter:none;text-shadow:none;-webkit-font-smoothing:antialiased;transform:translateZ(0);color:var(--text)}
+header{transform:translateZ(0)}

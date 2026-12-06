@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.13";
+const APP_VERSION = "телефон 3.14";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1327,10 +1327,11 @@ async function moneySheet() {
       <div class="muted" style="font-size:12px">товар у продажу коштує ${money(f("goods_price"))} · ще ${money(f("debts"))} мають повернути</div></div>` : ""}
     <div class="kpis" style="margin-top:10px"><div class="kpi"><small>СЬОГОДНІ ВИТОРГ</small><b>${money(d.today_revenue)}</b><span>${d.today_receipts || 0} чеків</span></div>
     <div class="kpi"><small>СЬОГОДНІ ПРИБУТОК</small><b>${money(d.today_profit)}</b><span>&nbsp;</span></div></div>
-    <div class="menu-list"><button data-a="check">${ICON.clip}Звірити касу</button><button data-a="exp">${ICON.out}Взяти на закупи</button><button data-a="ret">${ICON.in}Повернути решту</button>
-    <button data-a="annul">${ICON.x}Анулювати прибуток місяця</button><button data-a="close">${ICON.lock}Закрити місяць</button></div>`);
+    <div class="menu-list"><button data-a="check">${ICON.clip}Звірити касу</button><button data-a="exp">${ICON.out}Взяти на закупи</button><button data-a="ret">${ICON.in}Повернути решту</button></div>
+    <div class="gt">Рідкісні дії</div>
+    <div class="menu-list rare"><button data-a="annul">${ICON.x}Анулювати прибуток місяця</button><button data-a="close">${ICON.lock}Закрити місяць</button></div>`);
   animIn(s.el);
-  $("[data-mp]", s.el).onclick = e => { e.currentTarget.querySelector("b").textContent = money(d.month_profit); e.currentTarget.querySelector("span").textContent = d.month || ""; };
+  $("[data-mp]", s.el).onclick = e => { e.currentTarget.querySelector("b").textContent = money(d.month_profit); e.currentTarget.querySelector("span").textContent = monthLabel(d.month); };
   const cashOp = (kind) => {
     const c = sheet(`<h2>${kind === "expense" ? "Взяти на закупи" : "Повернути решту"}</h2>
       <label class="f">Сума, ₴</label><input data-a inputmode="decimal">
@@ -1583,6 +1584,11 @@ function nkGarland(host, on) {
 }
 
 /* ============================================================ шапка дня й святкові ефекти */
+const MONTHS_NOM = ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень"];
+function monthLabel(m) {                       // «2026-12» -> «грудень 2026»
+  const x = /^(\d{4})-(\d{2})/.exec(String(m || ""));
+  return x ? `${MONTHS_NOM[+x[2] - 1]} ${x[1]}` : (m || "");
+}
 const MONTHS_GEN = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
 const WD_FULL = ["неділя", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота"];
 function nicholasGreet() {

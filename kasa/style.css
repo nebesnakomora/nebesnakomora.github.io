@@ -342,3 +342,61 @@ html.nk-nicholas nav.tabs .ind{background:rgba(217,160,102,.14)}
 .odl{white-space:pre}
 .od,.odc,.odl{font-size:inherit!important;color:inherit!important;font-weight:inherit!important;letter-spacing:inherit}
 .odl{display:inline-block;height:1.15em;line-height:1.15em;vertical-align:bottom}
+
+/* ================= дизайн 3.0 (як на ноутбуці): менше рамок, тихі кнопки, спокійні картки ================= */
+body{background:var(--bg);font-weight:400}
+input,select,textarea{background:color-mix(in srgb,var(--text) 4%,var(--card));border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+.search{border-color:color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px}
+.tile,.cat,.card,.kpi,.chip:not(.on),.buyer:not(.on),.qgrid button{border-color:transparent}
+.tile{background:var(--card);box-shadow:none}
+.card{background:var(--card)}
+.chip{font-weight:500}
+.chip:not(.on){background:var(--card)}
+/* кнопки: другорядні - без рамки, на ледь помітній підкладці */
+.btn{border:0;background:color-mix(in srgb,var(--text) 8%,transparent);font-weight:600}
+.btn.pri{background:var(--accent);color:var(--onaccent);box-shadow:none}
+.btn.dan{background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.btn.ghost{background:none;color:var(--muted);font-weight:500}
+.icon-x{width:30px;height:30px;border-radius:8px;border:0;background:none;color:var(--muted);font-size:13px;opacity:.7}
+.icon-x:active{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.step button{border:0;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.sheet{border-color:transparent}
+.sheet .x{border:0;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.seg{border:0;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.seg button{font-weight:500}
+.seg button.on{background:var(--hi);color:var(--text);box-shadow:none;font-weight:600}
+/* знижка - маленька кнопка поруч з оплатою */
+.dchip{flex:none;height:42px;min-width:72px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--muted);font-weight:600;font-size:14px}
+.dchip.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent);color:var(--accent)}
+/* «Ще»: один блок із розділювачами, як налаштування в телефоні */
+.menu-list{background:var(--card);border-radius:16px;padding:4px;margin-top:8px}
+.menu-list button{background:none;border:0;border-radius:12px;margin:0;padding:14px 12px;font-weight:500;position:relative}
+.menu-list button+button:before{content:"";position:absolute;left:48px;right:10px;top:0;height:1px;background:var(--line)}
+.menu-list button:active{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.menu-list svg{width:20px;height:20px}
+/* шапка дня: тихий рядок без світіння */
+#hero{height:auto;margin:-2px 0 10px;padding:4px 2px 6px;background:none;border:0}
+#hero .d{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--text)}
+#hero .s{font-size:12px;margin-top:2px;max-width:none}
+/* заголовки й цифри: жирне лише головне */
+.kpi b{font-weight:700}
+.total b{font-weight:700}
+.price{font-weight:700}
+.tile .nm{font-weight:500}
+header .bal b{font-weight:700}
+/* повідомлення: картка з іконкою */
+.toast{border:0;background:var(--hi);padding:12px 16px 12px 12px}
+.toast .tic{display:grid;place-items:center;width:20px;height:20px;flex:none;color:var(--accent);font-style:normal}
+.toast .tic svg{width:20px;height:20px}
+.toast.dan .tic{color:var(--danger)}
+.toast.wrn .tic{color:var(--warn)}
+.toast.dan,.toast.wrn{border:0}
+/* порожні екрани */
+.empty2{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:44px 16px;color:var(--muted)}
+.empty2 i{width:56px;height:56px;border-radius:28px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.empty2 i svg{width:26px;height:26px}
+.empty2 b{color:var(--text);font-weight:600;font-size:15px}
+.empty2 span{font-size:12.5px}

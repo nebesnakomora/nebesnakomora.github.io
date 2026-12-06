@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.12";
+const APP_VERSION = "телефон 3.13";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -360,10 +360,21 @@ function picHTML(it, cls = "pic") {
 }
 
 /* ============================================================ інтерфейс: базове */
+const TOAST_IC = {
+  ok: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>`,
+  wrn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+  dan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/></svg>`,
+};
+const ICON_CHECK = TOAST_IC.ok;
+const ICON_SEARCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+function emptyState(icon, title, hint = "") {
+  return `<div class="empty2"><i>${icon}</i><b>${esc(title)}</b>${hint ? `<span>${esc(hint)}</span>` : ""}</div>`;
+}
 function toast(text, kind = "", action = null, onAction = null, ms = 3200) {
   const el = $("#toast");
   el.className = "toast on" + (kind === "dan" ? " dan" : kind === "wrn" ? " wrn" : "");
-  el.innerHTML = `<span>${esc(text)}</span>` + (action ? `<button>${esc(action)}</button>` : "");
+  const ic = kind === "dan" ? TOAST_IC.dan : kind === "wrn" ? TOAST_IC.wrn : TOAST_IC.ok;
+  el.innerHTML = `<i class="tic">${ic}</i><span>${esc(text)}</span>` + (action ? `<button>${esc(action)}</button>` : "");
   if (action) el.querySelector("button").onclick = () => { el.classList.remove("on"); onAction && onAction(); };
   clearTimeout(toast.t);
   toast.t = setTimeout(() => el.classList.remove("on"), action ? Math.max(ms, 6000) : ms);
@@ -538,7 +549,7 @@ function renderPosBody(v) {
   let list = v.items.filter(inStock);
   if (q) list = list.filter(i => norm(i.name).includes(q) || (i.barcode && i.barcode === POS.query.trim()));
   else if (POS.category !== "__all") list = list.filter(i => i.category === POS.category);
-  if (!list.length) { box.innerHTML = `<div class="empty">${q ? "Нічого не знайдено" : "У цій категорії порожньо"}</div>`; return; }
+  if (!list.length) { box.innerHTML = emptyState(ICON_SEARCH, q ? "Нічого не знайдено" : "У цій категорії порожньо", q ? "Спробуйте іншу назву або штрихкод" : ""); return; }
   box.innerHTML = `<div class="grid">${list.map(it => {
     const inCart = POS.cart[it.name] ? POS.cart[it.name].qty : 0;
     const out = !it.unlimited && it.stock <= 0;
@@ -652,7 +663,7 @@ function renderCartSheet() {
   if (!lines.length) { cartSheet.close(); return; }
   const total = cartTotal();
   const workers = v.workers;
-  el.innerHTML = `<div class="row"><h2 class="grow" style="margin:0">Кошик</h2><button class="btn sm" data-clear>Очистити</button></div>
+  el.innerHTML = `<div class="row"><h2 class="grow" style="margin:0">Кошик</h2><button class="btn sm ghost" data-clear>Очистити</button></div>
     <div>${lines.map(([n, l]) => {
       const it = v.byName[n] || { name: n };
       const pr = POS.discount ? disc(l.price) : l.price;
@@ -662,11 +673,10 @@ function renderCartSheet() {
         <b style="min-width:62px;text-align:right">${short(pr * l.qty)}</b></div>`;
     }).join("")}</div>
     ${comboNote(v)}
-    <label class="f">Касир</label>
-    <select data-w><option value="">- оберіть -</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+    <select data-w style="margin-top:12px"><option value="">Касир - оберіть</option>${workers.map(w => `<option ${w.name === POS.worker ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
     ${POS.worker && v.wByName[POS.worker] ? `<div class="debtinfo">${esc(POS.worker)}: борг <b>${money(v.wByName[POS.worker].debt)}</b> з ${money(num(v.dash.debt_limit) || 500)}</div>` : ""}
-    <div style="margin-top:10px" class="seg">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
-    <label class="switch"><span>Знижка 15%</span><input type="checkbox" data-disc ${POS.discount ? "checked" : ""}><span class="t"></span></label>
+    <div class="row" style="margin-top:10px;gap:8px"><div class="seg grow">${["Готівка", "Картка"].map(m => `<button data-meth="${m}" class="${POS.method === m ? "on" : ""}">${m}</button>`).join("")}</div>
+      <button class="dchip${POS.discount ? " on" : ""}" data-disc>−15%</button></div>
     <div class="total"><span class="muted">До сплати</span><b>${money(total)}</b></div>
     <button class="btn pri full" data-sell style="padding:15px;font-size:17px">Продати · ${money(total)}</button>
     <div class="acts"><button class="btn grow" data-debt>У борг</button><button class="btn grow" data-gift>Подарунок</button></div>`;
@@ -676,7 +686,7 @@ function renderCartSheet() {
   $("[data-w]", el).onchange = e => { POS.worker = e.target.value; save("nk_last_worker", POS.worker); renderCartSheet(); };
   $$("[data-b]", el).forEach(b => b.onclick = () => { POS.worker = b.dataset.b; save("nk_last_worker", POS.worker); renderCartSheet(); });
   $$("[data-meth]", el).forEach(b => b.onclick = () => { POS.method = b.dataset.meth; renderCartSheet(); });
-  $("[data-disc]", el).onchange = e => { POS.discount = e.target.checked; renderCartSheet(); renderCartBar(); };
+  $("[data-disc]", el).onclick = () => { POS.discount = !POS.discount; renderCartSheet(); renderCartBar(); };
   $("[data-sell]", el).onclick = () => checkout("Продаж");
   $("[data-debt]", el).onclick = () => checkout("Борг");
   $("[data-gift]", el).onclick = () => checkout("Подарунок");
@@ -783,7 +793,7 @@ function renderItems() {
   const q = norm(IT.query.trim());
   let list = v.items.filter(i => (!IT.cat || i.category === IT.cat) && (!q || norm(i.name).includes(q) || i.barcode === IT.query.trim()));
   const box = $("#it-list");
-  if (!list.length) { box.innerHTML = `<div class="empty">Нічого не знайдено</div>`; return; }
+  if (!list.length) { box.innerHTML = emptyState(ICON_SEARCH, "Нічого не знайдено", "Змініть пошук або категорію"); return; }
   box.innerHTML = `<div class="card list" style="padding:4px 12px">${list.map(it => {
     const low = !it.unlimited && it.min_stock != null && it.stock <= it.min_stock;
     return `<div class="it" data-id="${it.id}">${picHTML(it, "th")}
@@ -1221,11 +1231,11 @@ function renderDebts() {
     ${debtors.length ? `<div class="card list" style="padding:2px 12px">${debtors.map(w => `<div class="it" data-w="${esc(w.name)}">
       <div class="grow"><div style="font-weight:600">${esc(w.name)}</div><div style="margin-top:6px;background:var(--line);border-radius:4px;height:6px">
       <div class="bar" style="width:${Math.min(100, w.debt / limit * 100)}%;${w.debt > limit ? "background:var(--danger)" : ""}"></div></div></div>
-      <b class="${w.debt > limit ? "danger" : ""}">${money(w.debt)}</b><button class="btn sm pri">Погасити</button></div>`).join("")}</div>`
-      : `<div class="empty">Боргів немає 🎉</div>`}
+      <b class="${w.debt > limit ? "danger" : ""}">${money(w.debt)}</b><button class="btn sm">Погасити</button></div>`).join("")}</div>`
+      : emptyState(ICON_CHECK, "Боргів немає", "Усі розрахувались")}
     <div class="sec">Усі люди</div>
     <div class="card list" style="padding:2px 12px">${v.workers.map(w => `<div class="it"><div class="grow">${esc(w.name)}</div>
-      <span class="muted">${w.debt > 0 ? money(w.debt) : "-"}</span><button class="btn sm dan" data-del="${esc(w.name)}">✕</button></div>`).join("")}</div>
+      <span class="muted">${w.debt > 0 ? money(w.debt) : "-"}</span><button class="icon-x" aria-label="Видалити" data-del="${esc(w.name)}">✕</button></div>`).join("")}</div>
     <div class="acts"><button class="btn grow" data-add>+ Додати людину</button><button class="btn grow" data-limit>Ліміт боргу</button></div>`;
   $$("[data-w]").forEach(r => r.onclick = () => payDebt(r.dataset.w));
   $$("[data-del]").forEach(b => b.onclick = async e => {
@@ -1433,7 +1443,7 @@ async function logsSheet() {
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; return; }
     const f = TYPES.find(t => t[0] === $("[data-t]", s.el).value)[1];
     logs = logs.filter(l => f(l.action));
-    if (!logs.length) { box.innerHTML = `<div class="empty">Записів немає</div>`; return; }
+    if (!logs.length) { box.innerHTML = emptyState(ICON_SEARCH, "Записів немає", "Виберіть інший період"); return; }
     const groups = []; const idx = {};
     for (const l of logs) {
       const key = l.receipt_id && /^(Продаж|Борг|Подарунок|Прихід)/.test(l.action) ? l.receipt_id : "id" + l.id;
@@ -1469,7 +1479,7 @@ async function topSheet() {
       const mx = Math.max(1, ...rows.map(r => num(r.total)));
       box.innerHTML = rows.length ? `<div class="card list" style="padding:2px 12px">${rows.map((r, i) => `<div class="it"><b style="width:26px">${["🥇", "🥈", "🥉"][i] || i + 1 + "."}</b>
         <div class="grow"><div class="ell" style="font-weight:600">${esc(r.worker)}</div><div style="background:var(--line);border-radius:4px;height:6px;margin-top:6px"><div class="bar" style="width:${num(r.total) / mx * 100}%"></div></div></div>
-        <div style="text-align:right"><b>${money(r.total)}</b><div class="muted" style="font-size:11px">${r.receipts} чеків</div></div></div>`).join("")}</div>` : `<div class="empty">Цього місяця ще немає продажів</div>`;
+        <div style="text-align:right"><b>${money(r.total)}</b><div class="muted" style="font-size:11px">${r.receipts} чеків</div></div></div>`).join("")}</div>` : emptyState(ICON_CHECK, "Цього місяця ще немає продажів", "Рейтинг з'явиться після перших продажів");
       stagger(box, ".list .it");
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; }
   };
@@ -1588,7 +1598,7 @@ function renderHero() {
   el.dataset.k = key;
   const duty = (D.duty || []).find(x => x && x.day === today);
   const pp = duty ? dutyPeople(duty).map(p => p.name).filter(Boolean) : [];
-  const fest = FEST.has(themeKey);
+  const fest = false;
   el.innerHTML = `${fest ? `<div class="art" style="background-image:url(fest/${themeKey}_header.png)"></div>` : ""}
     <div class="t"><div class="d">${d.getDate()} ${MONTHS_GEN[d.getMonth()]}, ${WD_FULL[d.getDay()]}</div>
     <div class="s">${pp.length ? `Сьогодні чергує: <b>${esc(pp.join(", "))}</b>${duty.time ? ` · ${esc(duty.time)}` : ""}` : ""}</div></div>

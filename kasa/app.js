@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.10";
+const APP_VERSION = "телефон 3.11";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1386,7 +1386,7 @@ async function reportsSheet() {
       [logs, all] = await Promise.all([fetchLogs(a, b), select("logs", "select=item,at&or=(action.like.Продаж*,action.like.Борг*)&order=at.desc&limit=20000", { admin: true })]);
     } catch (e) { box.innerHTML = `<div class="empty">${esc(e.text || "немає інтернету")}</div>`; return; }
     const isSale = x => x.startsWith("Продаж") || x.startsWith("Борг");
-    const isProfit = x => /^(Продаж|Борг|Списання|Подарунок)/.test(x) || x === "Анулювання прибутку";
+    const isProfit = x => /^(Продаж|Борг|Списання|Подарунок)/.test(x);
     const sales = logs.filter(l => isSale(l.action));
     const revenue = sales.reduce((s, l) => s + num(l.total), 0), buy = sales.reduce((s, l) => s + num(l.buy_total), 0);
     const profit = logs.filter(l => isProfit(l.action)).reduce((s, l) => s + num(l.profit), 0);

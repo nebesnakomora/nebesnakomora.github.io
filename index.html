@@ -483,19 +483,11 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
 const DAYS = ["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
 
-/* ---------- святкові кольори (як у касі) ---------- */
+/* ---------- кольори (ті самі три теми, що в касі) ---------- */
 const THEMES = {
-  green:       {bg:"#0e1110",card:"#1b211f",hi:"#222a27",line:"#2a332f",text:"#ecefed",muted:"#8f9a95",accent:"#3ecf8e",onaccent:"#06140d",primary:"#3ecf8e",onprimary:"#06140d",glow:"#14281f"},
-  graphite:    {bg:"#0d0d0f",card:"#1c1c20",hi:"#232327",line:"#2e2e33",text:"#f5f3ef",muted:"#a19d96",accent:"#d6b26e",onaccent:"#1c1404",primary:"#d6b26e",onprimary:"#1c1404",glow:"#25211a"},
-  navy:        {bg:"#0a0e1a",card:"#172036",hi:"#1c2640",line:"#26324f",text:"#f1f5fc",muted:"#98a6c2",accent:"#8fb8ff",onaccent:"#071326",primary:"#8fb8ff",onprimary:"#071326",glow:"#1a2235"},
-  bordo:       {bg:"#120a0d",card:"#24161c",hi:"#2c1b22",line:"#3a242d",text:"#f7f0ec",muted:"#b4a0a4",accent:"#d9b26f",onaccent:"#1d1204",primary:"#d9b26f",onprimary:"#1d1204",glow:"#2a1e19"},
-  warm:        {bg:"#14100c",card:"#261e18",hi:"#2e251d",line:"#3d3127",text:"#f8f0e6",muted:"#b7a594",accent:"#e4a85e",onaccent:"#261402",primary:"#e4a85e",onprimary:"#261402",glow:"#2d2216"},
-  light:       {bg:"#f5f0e6",card:"#ffffff",hi:"#f3ece0",line:"#e2d9c6",text:"#1e1a15",muted:"#7b7264",accent:"#a8823a",onaccent:"#ffffff",primary:"#1e1a15",onprimary:"#fffaf1",glow:"#fffdf7"},
-  christmas:   {bg:"#08130f",card:"#152620",hi:"#1a2e25",line:"#243c31",text:"#f8f4ea",muted:"#a7b6ad",accent:"#d8b56a",onaccent:"#1d1505",primary:"#a8323e",onprimary:"#ffffff",glow:"#123326",snow:true},
-  nicholas:    {bg:"#1c1512",card:"#2a201b",hi:"#33281f",line:"#47382c",text:"#f3e7d6",muted:"#b8a593",accent:"#d9a066",onaccent:"#2a1a0d",primary:"#9e4a40",onprimary:"#f8ecdc",glow:"#2a1f18",snow:true},
-  easter:      {bg:"#120f0d",card:"#231d19",hi:"#2b241f",line:"#3a302a",text:"#faf4ea",muted:"#b5a89b",accent:"#dcae45",onaccent:"#221702",primary:"#b8483a",onprimary:"#ffffff",glow:"#2a1d14"},
-  trinity:     {bg:"#0c120b",card:"#182317",hi:"#1e2b1c",line:"#2a3a27",text:"#f3f7ee",muted:"#a2b29b",accent:"#9ad66f",onaccent:"#0d1a06",primary:"#3f9a4a",onprimary:"#ffffff",glow:"#16301a"},
-  independence:{bg:"#0a1120",card:"#16223b",hi:"#1c2a48",line:"#27375c",text:"#f3f6fc",muted:"#9ca9c4",accent:"#ffd34d",onaccent:"#1d1500",primary:"#2f63c8",onprimary:"#ffffff",glow:"#152a52"}
+  warm:  {bg:"#15100d",card:"#221a15",hi:"#2a211a",line:"#382c23",text:"#f2e9df",muted:"#a89584",accent:"#d4a373",onaccent:"#23150a",primary:"#d4a373",onprimary:"#23150a",glow:"#15100d"},
+  bordo: {bg:"#140b0e",card:"#211418",hi:"#29191f",line:"#3a242b",text:"#f3e8df",muted:"#ad979a",accent:"#d8c3a5",onaccent:"#2a1510",primary:"#d8c3a5",onprimary:"#2a1510",glow:"#140b0e"},
+  green: {bg:"#10110c",card:"#1b1d16",hi:"#22251c",line:"#2f3226",text:"#eeebe0",muted:"#9d9c88",accent:"#c8834f",onaccent:"#1f1006",primary:"#c8834f",onprimary:"#1f1006",glow:"#10110c"}
 };
 function easterDate(y){
   const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
@@ -545,7 +537,7 @@ function applyNk() {
 /* тема - та сама, що зараз на касі в НК (каса сама кладе її в базу); поки не знаємо - за святами */
 let theme = null, themeKey = null;
 function applyTheme(key){
-  if(!THEMES[key]) key = festive(new Date());
+  if(!THEMES[key]) key = "warm";
   if(key===themeKey) return;
   themeKey=key; theme=THEMES[key];
   document.documentElement.classList.toggle("nk-nicholas", key==="nicholas");

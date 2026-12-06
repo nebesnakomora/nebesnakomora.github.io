@@ -1,5 +1,5 @@
 /* Каса НК: програма відкривається навіть без інтернету (дані й черга — у самій програмі). */
-const SHELL = "nk-kasa-v23";
+const SHELL = "nk-kasa-v24";
 const FILES = ["./", "index.html", "app.js", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 // cache: "no-cache" — щоразу питаємо GitHub, чи файл не змінився (інакше телефон до 10 хв тримає стару версію)
 self.addEventListener("install", e => {

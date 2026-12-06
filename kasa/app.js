@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.11";
+const APP_VERSION = "телефон 3.12";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -98,23 +98,15 @@ class ServerError extends Error {
 
 /* ============================================================ теми (ті самі, що в касі) */
 const THEMES = {
-  green: { bg: "#0e1110", panel: "#131816", card: "#1b211f", hi: "#222a27", line: "#2a332f", text: "#ecefed", muted: "#8f9a95", accent: "#3ecf8e", onaccent: "#06140d", primary: "#3ecf8e", onprimary: "#06140d", glow: "#14281f" },
-  graphite: { bg: "#0d0d0f", panel: "#141417", card: "#1c1c20", hi: "#232327", line: "#2e2e33", text: "#f5f3ef", muted: "#a19d96", accent: "#d6b26e", onaccent: "#1c1404", primary: "#d6b26e", onprimary: "#1c1404", glow: "#25211a" },
-  navy: { bg: "#0a0e1a", panel: "#10172a", card: "#172036", hi: "#1c2640", line: "#26324f", text: "#f1f5fc", muted: "#98a6c2", accent: "#8fb8ff", onaccent: "#071326", primary: "#8fb8ff", onprimary: "#071326", glow: "#1a2235" },
-  bordo: { bg: "#120a0d", panel: "#1a1015", card: "#24161c", hi: "#2c1b22", line: "#3a242d", text: "#f7f0ec", muted: "#b4a0a4", accent: "#d9b26f", onaccent: "#1d1204", primary: "#d9b26f", onprimary: "#1d1204", glow: "#2a1e19" },
-  warm: { bg: "#14100c", panel: "#1c1712", card: "#261e18", hi: "#2e251d", line: "#3d3127", text: "#f8f0e6", muted: "#b7a594", accent: "#e4a85e", onaccent: "#261402", primary: "#e4a85e", onprimary: "#261402", glow: "#2d2216" },
-  light: { bg: "#f5f0e6", panel: "#fbf8f2", card: "#ffffff", hi: "#f3ece0", line: "#e2d9c6", text: "#1e1a15", muted: "#7b7264", accent: "#a8823a", onaccent: "#ffffff", primary: "#1e1a15", onprimary: "#fffaf1", glow: "#fffdf7" },
-  christmas: { bg: "#08130f", panel: "#0e1c17", card: "#152620", hi: "#1a2e25", line: "#243c31", text: "#f8f4ea", muted: "#a7b6ad", accent: "#d8b56a", onaccent: "#1d1505", primary: "#a8323e", onprimary: "#ffffff", glow: "#123326" },
-  nicholas: { bg: "#1c1512", panel: "#231a16", card: "#2a201b", hi: "#33281f", line: "#47382c", text: "#f3e7d6", muted: "#b8a593", accent: "#d9a066", onaccent: "#2a1a0d", primary: "#9e4a40", onprimary: "#f8ecdc", glow: "#2a1f18" },
-  easter: { bg: "#120f0d", panel: "#1a1613", card: "#231d19", hi: "#2b241f", line: "#3a302a", text: "#faf4ea", muted: "#b5a89b", accent: "#dcae45", onaccent: "#221702", primary: "#b8483a", onprimary: "#ffffff", glow: "#2a1d14" },
-  trinity: { bg: "#0c120b", panel: "#121b11", card: "#182317", hi: "#1e2b1c", line: "#2a3a27", text: "#f3f7ee", muted: "#a2b29b", accent: "#9ad66f", onaccent: "#0d1a06", primary: "#3f9a4a", onprimary: "#ffffff", glow: "#16301a" },
-  independence: { bg: "#0a1120", panel: "#101a2e", card: "#16223b", hi: "#1c2a48", line: "#27375c", text: "#f3f6fc", muted: "#9ca9c4", accent: "#ffd34d", onaccent: "#1d1500", primary: "#2f63c8", onprimary: "#ffffff", glow: "#152a52" },
+  warm: { label: "Шоколад і карамель", bg: "#15100d", panel: "#1b1511", card: "#221a15", hi: "#2a211a", line: "#382c23", text: "#f2e9df", muted: "#a89584", accent: "#d4a373", onaccent: "#23150a", primary: "#d4a373", onprimary: "#23150a", glow: "#15100d" },
+  bordo: { label: "Бордо і беж", bg: "#140b0e", panel: "#1a0f13", card: "#211418", hi: "#29191f", line: "#3a242b", text: "#f3e8df", muted: "#ad979a", accent: "#d8c3a5", onaccent: "#2a1510", primary: "#d8c3a5", onprimary: "#2a1510", glow: "#140b0e" },
+  green: { label: "Оливка і мідь", bg: "#10110c", panel: "#151711", card: "#1b1d16", hi: "#22251c", line: "#2f3226", text: "#eeebe0", muted: "#9d9c88", accent: "#c8834f", onaccent: "#1f1006", primary: "#c8834f", onprimary: "#1f1006", glow: "#10110c" },
 };
 let themeKey = null;
-const FEST = new Set(["christmas", "nicholas", "easter", "trinity", "independence"]);
-const SNOWY = new Set(["christmas", "nicholas"]);
+const FEST = new Set();          // святкових тем більше немає
+const SNOWY = new Set();
 function applyTheme(key) {
-  if (!THEMES[key]) key = "green";
+  if (!THEMES[key]) key = "warm";
   if (key === themeKey) return;
   themeKey = key;
   document.documentElement.classList.toggle("nk-nicholas", key === "nicholas");
@@ -122,7 +114,7 @@ function applyTheme(key) {
   if (lg) lg.innerHTML = FEST.has(key) ? `<img src="fest/${key}_logo.png" alt="">` : `<svg><use href="#nklogo"/></svg>`;
   setTimeout(() => { renderHero(); FX.sync(); }, 0);
   const t = THEMES[key];
-  for (const [k, v] of Object.entries(t)) document.documentElement.style.setProperty("--" + k, v);
+  for (const [k, v] of Object.entries(t)) if (k !== "label") document.documentElement.style.setProperty("--" + k, v);
   document.querySelector('meta[name=theme-color]').content = t.bg;
   document.documentElement.style.colorScheme = key === "light" ? "light" : "dark";
 }
@@ -197,7 +189,7 @@ const select = (table, query, opts = {}) => request("GET", `/rest/v1/${table}?${
 
 /* ============================================================ дані + офлайн-черга */
 const QUEUEABLE = new Set(["nk_checkout", "nk_pay_debt", "nk_receive"]);
-const D = Object.assign({ items: [], categories: [], workers: [], dash: {}, version: -1, theme: "green" }, load("nk_cache", {}));
+const D = Object.assign({ items: [], categories: [], workers: [], dash: {}, version: -1, theme: "warm" }, load("nk_cache", {}));
 let outbox = load("nk_outbox", []);
 let online = navigator.onLine, lastSync = 0, lastError = "";
 
@@ -1485,7 +1477,7 @@ async function topSheet() {
 }
 function settingsSheet() {
   const s = sheet(`<h2>Налаштування</h2>
-    <div class="card"><h3>Тема</h3><div class="muted" style="font-size:13px">Береться з каси на ноутбуці автоматично. Зараз: <b>${esc(themeKey)}</b></div></div>
+    <div class="card"><h3>Тема</h3><div class="muted" style="font-size:13px">Береться з каси на ноутбуці автоматично. Зараз: <b>${esc((THEMES[themeKey] || {}).label || themeKey)}</b></div></div>
     <div class="card"><h3>Додати на головний екран</h3><div class="muted" style="font-size:13px">
       <b>iPhone:</b> у Safari кнопка «Поділитися» → «На екран „Додому“».<br><b>Android:</b> у Chrome меню ⋮ → «Додати на головний екран» / «Установити».</div></div>
     <div class="menu-list"><button data-a="wpass">${ICON.key}Пароль працівників<span class="lock">🔒 адмін</span></button>
@@ -1823,7 +1815,7 @@ function showApp() {
   syncOnce(true);
 }
 function init() {
-  applyTheme(D.theme || "green");
+  applyTheme(D.theme || "warm");
   $("#nav-pos").innerHTML = ICON.pos + "Каса";
   $("#nav-items").innerHTML = ICON.box + "Товари";
   $("#nav-debts").innerHTML = ICON.people + "Борги";

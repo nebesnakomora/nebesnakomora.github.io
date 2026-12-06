@@ -415,3 +415,12 @@ main{min-height:calc(100vh - 56px)}
 /* назва в шапці: без жодних ефектів, які на iPhone могли б її розмити */
 header h1{filter:none;text-shadow:none;-webkit-font-smoothing:antialiased;transform:translateZ(0);color:var(--text)}
 header{transform:translateZ(0)}
+/* зимова тема: тепла вулична гірлянда */
+.wg{position:absolute;left:0;right:0;height:30px;pointer-events:none;z-index:3}
+.wg svg{position:absolute;left:0;top:0;width:100%;height:28px;overflow:visible}
+.wg i{position:absolute;width:8px;height:9px;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:#ffd89e;
+  box-shadow:0 0 5px 1px rgba(255,196,120,.9),0 0 14px 4px rgba(255,170,80,.35);animation:wgb 3.2s ease-in-out infinite}
+@keyframes wgb{50%{background:#f6c27f;box-shadow:0 0 3px 1px rgba(255,190,110,.55),0 0 8px 2px rgba(255,170,80,.18)}}
+@media (prefers-reduced-motion:reduce){.wg i{animation:none}}
+html.nk-winter header{padding-top:calc(30px + var(--top))}
+html.nk-winter header .wg{top:var(--top)}

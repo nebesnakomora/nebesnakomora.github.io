@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.15";
+const APP_VERSION = "телефон 3.16";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -100,16 +100,19 @@ class ServerError extends Error {
 const THEMES = {
   warm: { label: "Шоколад і карамель", bg: "#15100d", panel: "#1b1511", card: "#221a15", hi: "#2a211a", line: "#382c23", text: "#f2e9df", muted: "#a89584", accent: "#d4a373", onaccent: "#23150a", primary: "#d4a373", onprimary: "#23150a", glow: "#15100d" },
   bordo: { label: "Бордо і беж", bg: "#140b0e", panel: "#1a0f13", card: "#211418", hi: "#29191f", line: "#3a242b", text: "#f3e8df", muted: "#ad979a", accent: "#d8c3a5", onaccent: "#2a1510", primary: "#d8c3a5", onprimary: "#2a1510", glow: "#140b0e" },
+  christmas: { label: "Зимова", bg: "#121012", panel: "#181518", card: "#201c1e", hi: "#282325", line: "#372f2f", text: "#f4ece3", muted: "#a89c95", accent: "#f2c27b", onaccent: "#2b1a06", primary: "#f2c27b", onprimary: "#2b1a06", glow: "#121012" },
   green: { label: "Оливка і мідь", bg: "#10110c", panel: "#151711", card: "#1b1d16", hi: "#22251c", line: "#2f3226", text: "#eeebe0", muted: "#9d9c88", accent: "#c8834f", onaccent: "#1f1006", primary: "#c8834f", onprimary: "#1f1006", glow: "#10110c" },
 };
 let themeKey = null;
 const FEST = new Set();          // святкових тем більше немає
-const SNOWY = new Set();
+const SNOWY = new Set(["christmas"]);       // зимова тема: легкий сніг і тепла гірлянда
 function applyTheme(key) {
   if (!THEMES[key]) key = "warm";
   if (key === themeKey) return;
   themeKey = key;
   document.documentElement.classList.toggle("nk-nicholas", key === "nicholas");
+  document.documentElement.classList.toggle("nk-winter", key === "christmas");
+  setTimeout(() => winterGarland(document.querySelector("#app header"), key === "christmas"), 0);
   const lg = document.getElementById("hdr-logo");
   if (lg) lg.innerHTML = FEST.has(key) ? `<img src="fest/${key}_logo.png" alt="">` : `<svg><use href="#nklogo"/></svg>`;
   setTimeout(() => { renderHero(); FX.sync(); }, 0);
@@ -1562,6 +1565,30 @@ async function dutySheet() {
 }
 
 /* гірлянда з теплими вогниками (Миколаївська тема) */
+/* зимова тема: вулична гірлянда з теплими лампочками (дріт провисає між «стовпчиками», лампочки висять на коротких підвісах) */
+function winterGarland(host, on) {
+  if (!host) return;
+  let g = host.querySelector(":scope > .wg");
+  if (!on) { if (g) g.remove(); return; }
+  if (!g) { g = document.createElement("div"); g.className = "wg"; g.setAttribute("aria-hidden", "true"); host.prepend(g); }
+  const w = host.clientWidth;
+  if (!w || +g.dataset.gw === w) return;
+  g.dataset.gw = w;
+  const n = Math.max(2, Math.round(w / 130)), seg = w / n, sag = 7, per = 4;
+  let wire = "M0 2", drops = "", bulbs = "";
+  for (let i = 0; i < n; i++) {
+    const x0 = i * seg;
+    wire += ` Q ${(x0 + seg / 2).toFixed(1)} ${2 + sag * 2} ${(x0 + seg).toFixed(1)} 2`;
+    for (let k = 0; k < per; k++) {
+      const t = (k + 0.5) / per, x = x0 + seg * t, y = 2 + 4 * t * (1 - t) * sag, len = 4 + (k % 2) * 3;
+      drops += `M${x.toFixed(1)} ${y.toFixed(1)}v${len}`;
+      bulbs += `<i style="left:${(x - 4).toFixed(1)}px;top:${(y + len - 1).toFixed(1)}px;animation-delay:${(Math.random() * 3.2).toFixed(2)}s"></i>`;
+    }
+  }
+  g.innerHTML = `<svg viewBox="0 0 ${w} 28" preserveAspectRatio="none"><path d="${wire}" fill="none" stroke="#2a221c" stroke-width="1.4"/>` +
+    `<path d="${drops}" stroke="#2a221c" stroke-width="1.2"/></svg>${bulbs}`;
+}
+addEventListener("resize", () => winterGarland(document.querySelector("#app header"), themeKey === "christmas"));
 function nkGarland(host, on) {
   if (!host) return;
   let g = host.querySelector(":scope > .garland");

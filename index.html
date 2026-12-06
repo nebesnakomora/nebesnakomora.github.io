@@ -505,6 +505,7 @@ function nkGarland(host, on) {
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
+const MENU_VERSION = "3.15";
 const DAYS = ["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
 
 /* ---------- кольори (ті самі три теми, що в касі) ---------- */
@@ -888,7 +889,7 @@ function setStatus(){
   if(fromCache){ live.classList.add("off"); st.textContent = "немає зв'язку · меню станом на " + (lastOk? hm(lastOk) : "раніше"); }
   else { live.classList.remove("off"); st.textContent = "ціни актуальні · оновлено о " + hm(lastOk||new Date()); }
   const n=menu? menu.items.length:0;
-  $("#foot").textContent = n? `У наявності ${n} ${n%10===1&&n%100!==11?"товар":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"товари":"товарів")} · меню оновлюється автоматично` : "";
+  $("#foot").textContent = n? `У наявності ${n} ${n%10===1&&n%100!==11?"товар":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?"товари":"товарів")} · меню оновлюється автоматично · версія ${MENU_VERSION}` : "";
 }
 async function refresh(){
   try{

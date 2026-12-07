@@ -573,7 +573,7 @@ function nkGarland(host, on) {
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
-const MENU_VERSION = "3.17";
+const MENU_VERSION = "3.18";
 const DAYS = ["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
 
 /* ---------- кольори (ті самі три теми, що в касі) ---------- */
@@ -726,7 +726,7 @@ function openWish(){
     const t=el.querySelector("#wishT").value.trim();
     if(t.length<2){ toast("Напишіть, що саме привезти"); return; }
     const b=el.querySelector("#wishGo"); b.disabled=true; b.textContent="Надсилаю…";
-    try{ await rpc("nk_public_wish",{p_text:t}); close(); toast("Дякуємо! Передали черговим"); }
+    try{ await rpc("nk_public_wish",{p_text:t}); close(); toast("Дякую!"); }
     catch(e){
       b.disabled=false; b.textContent="Надіслати";
       const m=String(e.message||"").match(/NK_BAD: ?([^"\\]+)/);

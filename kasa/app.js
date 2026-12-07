@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.16";
+const APP_VERSION = "телефон 3.17";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1150,6 +1150,8 @@ function statusText(opened, duty) {
 async function postStatus(opened) {
   if (!online) return toast("Для цього потрібен інтернет", "wrn");
   if (!await askWorker("Пост у канал - підтвердіть паролем працівника.")) return;
+  try { await rpc("nk_set_open", { p_open: !!opened }); toast("У меню: зараз " + (opened ? "відчинено" : "зачинено")); }   // позначка в меню
+  catch (e) { if (/nk_set_open|function/i.test(e.text || "")) toast("Щоб у меню було видно «відчинено», запустіть 14_menu_plus.sql", "wrn"); }
   postDialog(`Пост у канал: НК ${opened ? "відчинилась" : "зачинилась"}`, statusText(opened, D.duty));
 }
 function postDialog(title, text) {

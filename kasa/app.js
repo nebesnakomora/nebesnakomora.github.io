@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.18";
+const APP_VERSION = "телефон 3.19";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1195,12 +1195,22 @@ function comboText(c) {
 function comboSheet() {
   if (!online) return toast("Для цього потрібен інтернет", "wrn");
   const cur = comboNow(view().dash);
-  const items = D.items.filter(i => i.price > 0).sort((x, y) => x.name.localeCompare(y.name, "uk"));
-  const opts = sel => `<option value="">- оберіть -</option>` + items.map(i => `<option value="${i.id}" ${sel === i.id ? "selected" : ""}>${esc(i.name)} · ${short(i.price)} ₴</option>`).join("");
+  const items = D.items.filter(i => i.price > 0);                    // у порядку, як на касі
+  // спершу категорія, потім товар із неї - так не треба гортати весь список
+  const cats = [...new Set([...(D.categories || []).map(c => c.name), ...items.map(i => i.category || "")])].filter(c => items.some(i => (i.category || "") === c));
+  const ck = c => c || "__none";                                     // ключ категорії («без категорії» теж можна вибрати)
+  const catOf = id => { const it = items.find(i => i.id === id); return it ? ck(it.category) : null; };
+  const catOpts = sel => `<option value="">- категорія -</option>` + cats.map(c => `<option value="${esc(ck(c))}" ${sel === ck(c) ? "selected" : ""}>${esc(c || "Без категорії")}</option>`).join("");
+  const opts = (sel, cat) => !cat
+    ? `<option value="">спершу категорію</option>`
+    : `<option value="">- товар -</option>` + items.filter(i => ck(i.category) === cat)
+        .map(i => `<option value="${i.id}" ${sel === i.id ? "selected" : ""}>${esc(i.name)} · ${short(i.price)} ₴</option>`).join("");
+  const pick = (key, id) => { const c = id != null ? catOf(id) : null;
+    return `<div class="cpick"><select data-c${key}>${catOpts(c)}</select><select data-${key} ${c ? "" : "disabled"}>${opts(id, c)}</select></div>`; };
   const s = sheet(`<h2>Комбо дня</h2>
     <p class="muted" style="margin-top:0;font-size:13px">Акційний товар разом із товаром-парою коштують одну ціну. Діє до кінця дня. Зі знижкою 15% не поєднується.</p>
-    <label class="f">Акційний товар</label><select data-a>${opts(cur ? cur.a_id : null)}</select>
-    <label class="f">Разом із товаром</label><select data-b>${opts(cur ? cur.b_id : null)}</select>
+    <label class="f">Акційний товар</label>${pick("a", cur ? cur.a_id : null)}
+    <label class="f">Разом із товаром</label>${pick("b", cur ? cur.b_id : null)}
     <label class="f">Ціна за пару, ₴</label><input data-p inputmode="decimal" value="${cur ? short(cur.price) : ""}">
     <div class="muted" data-info style="font-size:13px;margin-top:8px"></div>
     <button class="btn pri full" style="margin-top:14px" data-post>Зберегти і написати в канал</button>
@@ -1214,7 +1224,18 @@ function comboSheet() {
     const full = a.price + b.price, p = val();
     info.textContent = p > 0 ? `Окремо: ${short(full)} ₴ · за комбо: ${short(p)} ₴ · економія ${short(full - p)} ₴` : `Окремо: ${short(full)} ₴. Впишіть ціну за пару - меншу за цю.`;
   };
-  $("[data-a]", s.el).onchange = upd; $("[data-b]", s.el).onchange = upd; $("[data-p]", s.el).oninput = upd; upd();
+  for (const k of ["a", "b"]) {
+    $(`[data-c${k}]`, s.el).onchange = e => {
+      const sel = $(`[data-${k}]`, s.el), c = e.target.value;
+      const chosen = !!c;
+      sel.innerHTML = opts(null, c);
+      sel.disabled = !chosen;
+      upd();
+      if (chosen) try { sel.showPicker ? sel.showPicker() : sel.focus(); } catch (_) { sel.focus(); }
+    };
+    $(`[data-${k}]`, s.el).onchange = upd;
+  }
+  $("[data-p]", s.el).oninput = upd; upd();
   const go = async what => {
     let params;
     if (what === "off") params = { p_a: null, p_b: null, p_price: null };

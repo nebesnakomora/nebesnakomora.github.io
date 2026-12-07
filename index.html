@@ -282,6 +282,38 @@ body{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.wg i{animation:none}}
 html.nk-winter header{padding-top:calc(48px + env(safe-area-inset-top))}
 html.nk-winter header>.wg{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top))}
+/* ---------- меню 3.17: відчинено/зачинено, позначки, улюблене, побажання ---------- */
+.openst{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding:10px 14px;border-radius:14px;font-size:14px}
+.openst i{width:9px;height:9px;border-radius:50%;flex:none}
+.openst b{font-weight:600}
+.openst span{color:var(--muted);font-size:12.5px;margin-left:auto}
+.openst.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.openst.on i{background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 2.4s infinite}
+.openst.off{background:var(--card);color:var(--muted)}
+.openst.off i{background:var(--muted)}
+.openst.off b{color:var(--text)}
+.pic{position:relative}
+.bdgs{position:absolute;left:8px;top:8px;display:flex;gap:4px;z-index:2}
+.bdg{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px;letter-spacing:.02em}
+.bdg.new{background:var(--accent);color:var(--onaccent)}
+.bdg.low{background:rgba(20,16,14,.78);color:#ffcf8a}
+.fav{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:16px;border:0;padding:6px;z-index:2;
+  background:rgba(20,16,14,.35);display:grid;place-items:center;cursor:pointer}
+.fav svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.pic.photo .fav{background:rgba(20,16,14,.18)}
+.pic.photo .fav svg{stroke:#6b5a4c}
+.fav.on svg{fill:var(--accent);stroke:var(--accent)}
+.wish{display:flex;align-items:center;gap:12px;margin:26px 0 0;padding:14px 16px;border-radius:var(--r);background:var(--card)}
+.wish div{flex:1;min-width:0}
+.wish b{display:block;font-weight:600;font-size:14.5px}
+.wish span{font-size:12.5px;color:var(--muted)}
+.wish button{flex:none;border:0;border-radius:12px;padding:10px 14px;font:600 13.5px Inter,sans-serif;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);cursor:pointer}
+.pop textarea{width:100%;box-sizing:border-box;background:color-mix(in srgb,var(--text) 5%,var(--card));color:var(--text);border:1px solid var(--line);
+  border-radius:12px;padding:12px;font:400 16px Inter,sans-serif;resize:none;outline:0}
+.pop textarea:focus{border-color:var(--accent)}
+.sendw{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;background:var(--accent);color:var(--onaccent);font:700 15px Inter,sans-serif;cursor:pointer}
+.sendw:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -299,6 +331,7 @@ html.nk-winter header>.wg{position:absolute;z-index:3;top:calc(8px + env(safe-ar
     </div>
   </header>
 
+  <div class="openst" id="openst" hidden></div>
   <div class="duty" id="duty" hidden></div>
   <div class="combo" id="combo" hidden></div>
 
@@ -311,6 +344,8 @@ html.nk-winter header>.wg{position:absolute;z-index:3;top:calc(8px + env(safe-ar
     </div>
     <div id="list"></div>
   </main>
+  <div class="wish" id="wishBox"><div><b>Не знайшли, що шукали?</b><span>Напишіть, що привезти - передамо черговим</span></div>
+    <button id="wishBtn">Написати</button></div>
   <footer id="foot"></footer>
 </div>
 <div class="drift" aria-hidden="true"></div>
@@ -538,7 +573,7 @@ function nkGarland(host, on) {
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
-const MENU_VERSION = "3.16";
+const MENU_VERSION = "3.17";
 const DAYS = ["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
 
 /* ---------- кольори (ті самі три теми, що в касі) ---------- */
@@ -653,6 +688,53 @@ async function rpc(fn, body){
   return r.json();
 }
 
+/* ---------- улюблене (лише в цьому телефоні) ---------- */
+const STAR = `<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`;
+let favs = new Set((()=>{ try{ return JSON.parse(localStorage.getItem("nk_fav"))||[]; }catch(e){ return []; } })());
+function toggleFav(id){
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  try{ localStorage.setItem("nk_fav", JSON.stringify([...favs])); }catch(e){}
+  toast(favs.has(id) ? "Додано в улюблене" : "Прибрано з улюбленого");
+  const y=scrollY; render(); window.scrollTo({top:y});
+}
+/* ---------- зараз відчинено / зачинено ---------- */
+function renderOpen(){
+  const el=$("#openst"), o=menu && menu.open;
+  if(!o || !o.at){ el.hidden=true; return; }
+  const hrs=(Date.now()-new Date(o.at).getTime())/36e5;
+  const show = o.open ? hrs < 6 : hrs < 20;            // давню позначку не показуємо - могли забути натиснути
+  if(!show){ el.hidden=true; return; }
+  el.hidden=false;
+  el.className="openst "+(o.open?"on":"off");
+  el.innerHTML=`<i></i><b>${o.open?"Зараз відчинено":"Зараз зачинено"}</b><span>з ${hm(new Date(o.at))}</span>`;
+}
+/* ---------- «хочу, щоб привезли» ---------- */
+function openWish(){
+  const el=document.createElement("div");
+  el.className="pop";
+  el.innerHTML=`<div class="sh"><button class="x" aria-label="Закрити">✕</button><h3>Що привезти?</h3>
+    <div class="hint" style="text-align:left;margin:0 0 10px">Напишіть товар або смак - чергові побачать це на касі.</div>
+    <textarea id="wishT" maxlength="300" rows="3" placeholder="Наприклад: енергетик Monster, печиво Oreo"></textarea>
+    <button class="sendw" id="wishGo">Надіслати</button></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add("on"));
+  const close=()=>{ el.classList.remove("on"); setTimeout(()=>el.remove(),300); };
+  el.onclick=e=>{ if(e.target===el) close(); };
+  el.querySelector(".x").onclick=close;
+  setTimeout(()=>{ const t=el.querySelector("#wishT"); if(t) t.focus(); }, 320);
+  el.querySelector("#wishGo").onclick=async()=>{
+    const t=el.querySelector("#wishT").value.trim();
+    if(t.length<2){ toast("Напишіть, що саме привезти"); return; }
+    const b=el.querySelector("#wishGo"); b.disabled=true; b.textContent="Надсилаю…";
+    try{ await rpc("nk_public_wish",{p_text:t}); close(); toast("Дякуємо! Передали черговим"); }
+    catch(e){
+      b.disabled=false; b.textContent="Надіслати";
+      const m=String(e.message||"").match(/NK_BAD: ?([^"\\]+)/);
+      toast(m ? m[1] : "Не вдалося надіслати - спробуйте пізніше");
+    }
+  };
+}
+
 /* ---------- стан ---------- */
 let menu = null, prices = {}, query = "", sections = [], fromCache = false, lastOk = null, firstRender = true;
 const imgs = {};                       // id -> {ver, url}
@@ -716,7 +798,10 @@ function groups(){
     map.get(c).push(it);
   }
   const names=[...order.filter(c=>map.has(c)), ...[...map.keys()].filter(c=>!order.includes(c))];
-  return names.map(n=>({name:n,items:map.get(n)}));
+  const out=names.map(n=>({name:n,items:map.get(n)}));
+  const fv=menu.items.filter(it=>favs.has(it.id) && (!q || norm(it.name).includes(q)));
+  if(fv.length) out.unshift({name:"★ Улюблене",items:fv});
+  return out;
 }
 function slug(s,i){ return "c"+i; }
 function cardHTML(it, delay){
@@ -725,7 +810,9 @@ function cardHTML(it, delay){
   const inner = it.img
     ? `<img alt="" data-id="${it.id}" ${im&&im.ver===it.img?`src="${im.url}" class="in"`:""}>`
     : `<span class="mono">${esc(it.name.trim().charAt(0).toUpperCase())}</span>`;
-  return `<div class="card" data-id="${it.id}" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}</div>
+  const badges = (it.new?`<span class="bdg new">Новинка</span>`:"") + (it.low?`<span class="bdg low">Мало</span>`:"");
+  return `<div class="card" data-id="${it.id}" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}
+    ${badges?`<div class="bdgs">${badges}</div>`:""}<button class="fav${favs.has(it.id)?" on":""}" aria-label="Улюблене">${STAR}</button></div>
     <div class="info"><div class="name">${esc(it.name)}</div><div class="bt"><div class="price" data-id="${it.id}">${money(it.price)}</div>${addBtn(it.id)}</div></div></div>`;
 }
 let lastQuery="", revealObs=null;
@@ -771,7 +858,10 @@ function render(changed){
   sections=[...list.querySelectorAll("section")];
   list.querySelectorAll(".card").forEach(c=>{
     c.classList.toggle("inbag", !!bag[+c.dataset.id]);
-    c.onclick=e=>{ bagAdd(+c.dataset.id, e.target.closest(".m") ? -1 : 1); };
+    c.onclick=e=>{
+      if(e.target.closest(".fav")){ e.stopPropagation(); toggleFav(+c.dataset.id); return; }
+      bagAdd(+c.dataset.id, e.target.closest(".m") ? -1 : 1);
+    };
   });
   renderBag();
   spy();
@@ -939,11 +1029,12 @@ async function refresh(){
     prices={}; m.items.forEach(it=>prices[it.id]=Number(it.price));
     store("nk_menu",{menu:m,at:lastOk.toISOString()});
     if(!same){ renderDuty(); renderCombo(); render(changed); }
+    renderOpen();
   }catch(e){
     console.warn("меню:",e);
     if(!menu){
       const c=load("nk_menu");
-      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderDuty(); renderCombo(); render(); }
+      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderDuty(); renderCombo(); render(); renderOpen(); }
       else $("#list").innerHTML=`<div class="empty">Не вдалося завантажити меню. Перевірте інтернет - спробую ще раз за кілька секунд.</div>`;
     } else fromCache=true;
   }
@@ -962,6 +1053,7 @@ $("#list").innerHTML=`<section><div class="grid">${Array.from({length:6},()=>`<d
 
 applyTheme(load("nk_theme"));
 $("#bag").onclick = openBag;
+$("#wishBtn").onclick = openWish;
 refresh();
 setInterval(()=>{ if(!document.hidden) refresh(); }, REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });

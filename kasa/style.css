@@ -424,3 +424,5 @@ header{transform:translateZ(0)}
 @media (prefers-reduced-motion:reduce){.wg i{animation:none}}
 html.nk-winter header{padding-top:calc(30px + var(--top))}
 html.nk-winter header .wg{top:var(--top)}
+/* порядок товарів: кнопка «Зберегти» завжди видно внизу */
+.ord-save{position:sticky;bottom:calc(-18px - var(--bot));margin:12px -16px calc(-18px - var(--bot));padding:12px 16px calc(14px + var(--bot));background:var(--panel)}

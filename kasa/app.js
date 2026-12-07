@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.17";
+const APP_VERSION = "телефон 3.18";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1073,15 +1073,25 @@ function pricesSheet() {
   };
 }
 function orderSheet() {
+  // порядок можна міняти в межах однієї категорії (як на ноутбуці) - не треба гортати весь список
   let order = D.items.map(i => i.id);
-  const s = sheet(`<h2>Порядок товарів</h2><p class="muted" style="margin-top:0">Так товари йдуть у касі й меню.</p><div data-l></div>
-    <button class="btn pri full" style="margin-top:12px" data-go>Зберегти порядок</button>`);
+  const cats = [...new Set([...(D.categories || []).map(c => c.name), ...D.items.map(i => i.category || "")])].filter(c => order.some(id => (D.items.find(x => x.id === id) || {}).category === c));
+  let cat = cats[0] || "";
+  const byId = Object.fromEntries(D.items.map(i => [i.id, i]));
+  const s = sheet(`<h2>Порядок товарів</h2><p class="muted" style="margin-top:0">Так товари йдуть у касі й меню. Виберіть категорію.</p>
+    <div class="chips" data-c style="margin-top:4px"></div><div data-l></div>
+    <div class="ord-save"><button class="btn pri full" data-go>Зберегти порядок</button></div>`);
+  const swap = (a, b) => { const i = order.indexOf(a), j = order.indexOf(b); [order[i], order[j]] = [order[j], order[i]]; };
   const draw = () => {
-    $("[data-l]", s.el).innerHTML = `<div class="card list" style="padding:2px 12px">${order.map((id, i) => { const it = D.items.find(x => x.id === id);
-      return `<div class="it"><div class="grow ell">${esc(it.name)}<div class="muted" style="font-size:11px">${esc(it.category)}</div></div>
-      <button class="btn sm" data-up="${i}" ${i ? "" : "disabled"}>↑</button><button class="btn sm" data-dn="${i}" ${i < order.length - 1 ? "" : "disabled"}>↓</button></div>`; }).join("")}</div>`;
-    $$("[data-up]", s.el).forEach(b => b.onclick = () => { const i = +b.dataset.up; [order[i], order[i - 1]] = [order[i - 1], order[i]]; draw(); });
-    $$("[data-dn]", s.el).forEach(b => b.onclick = () => { const i = +b.dataset.dn; [order[i], order[i + 1]] = [order[i + 1], order[i]]; draw(); });
+    $("[data-c]", s.el).innerHTML = [["", "Усі"], ...cats.map(c => [c, c])].map(([k, l]) =>
+      `<button class="chip${k === cat ? " on" : ""}" data-cat="${esc(k)}">${esc(l)}</button>`).join("");
+    $$("[data-cat]", s.el).forEach(b => b.onclick = () => { cat = b.dataset.cat; draw(); });
+    const sub = order.filter(id => !cat || (byId[id] || {}).category === cat);
+    $("[data-l]", s.el).innerHTML = `<div class="card list" style="padding:2px 12px">${sub.map((id, i) => { const it = byId[id];
+      return `<div class="it"><div class="grow ell">${esc(it.name)}${cat ? "" : `<div class="muted" style="font-size:11px">${esc(it.category)}</div>`}</div>
+      <button class="btn sm" data-up="${i}" ${i ? "" : "disabled"}>↑</button><button class="btn sm" data-dn="${i}" ${i < sub.length - 1 ? "" : "disabled"}>↓</button></div>`; }).join("")}</div>`;
+    $$("[data-up]", s.el).forEach(b => b.onclick = () => { const i = +b.dataset.up; swap(sub[i], sub[i - 1]); draw(); });
+    $$("[data-dn]", s.el).forEach(b => b.onclick = () => { const i = +b.dataset.dn; swap(sub[i], sub[i + 1]); draw(); });
   };
   draw();
   $("[data-go]", s.el).onclick = async () => { s.close(); if (await workerCall("nk_reorder", { p_table: "items", p_ids: order })) toast("Порядок збережено"); };

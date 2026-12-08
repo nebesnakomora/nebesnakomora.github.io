@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.19";
+const APP_VERSION = "телефон 3.20";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1221,8 +1221,12 @@ function comboSheet() {
     const a = byId[$("[data-a]", s.el).value], b = byId[$("[data-b]", s.el).value];
     const info = $("[data-info]", s.el);
     if (!a || !b) { info.textContent = "Оберіть обидва товари."; return; }
-    const full = a.price + b.price, p = val();
-    info.textContent = p > 0 ? `Окремо: ${short(full)} ₴ · за комбо: ${short(p)} ₴ · економія ${short(full - p)} ₴` : `Окремо: ${short(full)} ₴. Впишіть ціну за пару - меншу за цю.`;
+    const full = a.price + b.price, p = val(), c = num(a.buy_price) + num(b.buy_price);
+    if (!(p > 0)) { info.innerHTML = `Окремо: ${short(full)} ₴ · собівартість пари: <b>${short(c)} ₴</b><br>Впишіть ціну за пару - між ${short(c)} і ${short(full)} ₴.`; return; }
+    const warn = p < c - 0.004 ? `<div class="danger" style="margin-top:4px">Нижче собівартості на ${short(c - p)} ₴ - буде мінус. Зберегти не вийде.</div>`
+      : p - c < 0.5 ? `<div class="warn" style="margin-top:4px">Ціна дорівнює собівартості - прибутку не буде.</div>` : "";
+    info.innerHTML = `Окремо: ${short(full)} ₴ · за комбо: ${short(p)} ₴ · економія покупця ${short(full - p)} ₴<br>
+      Собівартість пари: <b>${short(c)} ₴</b> · ваш прибуток: <b class="${p < c ? "danger" : "accent"}">${short(p - c)} ₴</b>${warn}`;
   };
   for (const k of ["a", "b"]) {
     $(`[data-c${k}]`, s.el).onchange = e => {
@@ -1243,6 +1247,8 @@ function comboSheet() {
       const a = +$("[data-a]", s.el).value, b = +$("[data-b]", s.el).value, p = val();
       if (!a || !b) return toast("Оберіть обидва товари", "wrn");
       if (!(p > 0)) return toast("Впишіть ціну за пару", "wrn");
+      const c = num(byId[String(a)].buy_price) + num(byId[String(b)].buy_price);
+      if (p < c - 0.004) return toast(`Ціна нижча за собівартість (${short(c)} ₴) - буде мінус`, "dan");
       params = { p_a: a, p_b: b, p_price: p };
     }
     s.close();

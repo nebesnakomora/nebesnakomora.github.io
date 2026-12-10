@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.20";
+const APP_VERSION = "телефон 3.21";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1195,7 +1195,7 @@ function comboText(c) {
 function comboSheet() {
   if (!online) return toast("Для цього потрібен інтернет", "wrn");
   const cur = comboNow(view().dash);
-  const items = D.items.filter(i => i.price > 0);                    // у порядку, як на касі
+  const items = D.items.filter(i => i.price > 0 && (i.unlimited || num(i.stock) > 0));   // лише те, що є в наявності; у порядку, як на касі
   // спершу категорія, потім товар із неї - так не треба гортати весь список
   const cats = [...new Set([...(D.categories || []).map(c => c.name), ...items.map(i => i.category || "")])].filter(c => items.some(i => (i.category || "") === c));
   const ck = c => c || "__none";                                     // ключ категорії («без категорії» теж можна вибрати)
@@ -1364,9 +1364,21 @@ async function moneySheet() {
     <div class="kpi" data-mp style="cursor:pointer"><small>ПРИБУТОК МІСЯЦЯ</small><b>•••</b><span>натисніть, щоб побачити</span></div>
     <div class="kpi"><small>ТОВАР НА СКЛАДІ</small><b>${sm ? money(f("goods_cost")) : "-"}</b><span>${sm ? `за закупом · ${f("goods_count")} шт` : "запустіть 10_odyn_rakhunok.sql"}</span></div>
     <div class="kpi"><small>БОРГИ</small><b>${sm ? money(f("debts")) : "-"}</b><span>${sm ? f("debtors") + " людей" : ""}</span></div></div>
-    ${sm ? `<div class="card" style="text-align:center"><div class="muted" style="font-size:12px;letter-spacing:.06em">РАЗОМ: КАСА + ТОВАР</div>
-      <div style="font-size:30px;font-weight:800;color:var(--accent)">${money(f("total") + f("goods_cost"))}</div>
-      <div class="muted" style="font-size:12px">товар у продажу коштує ${money(f("goods_price"))} · ще ${money(f("debts"))} мають повернути</div></div>` : ""}
+    ${sm ? (() => { const cash = f("total"), gc = f("goods_cost"), gp = f("goods_price"), db = f("debts"), mk = gp - gc;
+      const ln = (a, b, cls = "") => `<div class="mrow ${cls}"><span>${a}</span><b>${b}</b></div>`;
+      return `<div class="card" style="text-align:center"><div class="muted" style="font-size:12px;letter-spacing:.06em">РАЗОМ: КАСА + ТОВАР</div>
+      <div style="font-size:30px;font-weight:800;color:var(--accent)">${money(cash + gc)}</div>
+      <div class="muted" style="font-size:12px">товар тут - за закупом, тобто скільки за нього заплатили</div></div>
+      <div class="card mdet">
+        ${ln("У касі (готівка + картка)", money(cash))}
+        ${ln("Товар за закупом", money(gc))}
+        ${ln("Товар за ціною продажу", money(gp))}
+        ${ln(`Закладена націнка${gc > 0 ? ` (+${Math.round(mk / gc * 100)}%)` : ""}`, "+" + money(mk), "acc")}
+        <div class="mhint">Стільки зароблять, коли весь товар продадуть за нинішніми цінами.</div>
+        ${ln("Каса + товар за ціною продажу", money(cash + gp), "tot")}
+        ${ln("Борги, які мають повернути", money(db))}
+        ${ln("Усе разом із боргами", money(cash + gp + db), "tot")}
+      </div>`; })() : ""}
     <div class="kpis" style="margin-top:10px"><div class="kpi"><small>СЬОГОДНІ ВИТОРГ</small><b>${money(d.today_revenue)}</b><span>${d.today_receipts || 0} чеків</span></div>
     <div class="kpi"><small>СЬОГОДНІ ПРИБУТОК</small><b>${money(d.today_profit)}</b><span>&nbsp;</span></div></div>
     <div class="menu-list"><button data-a="check">${ICON.clip}Звірити касу</button><button data-a="exp">${ICON.out}Взяти на закупи</button><button data-a="ret">${ICON.in}Повернути решту</button></div>

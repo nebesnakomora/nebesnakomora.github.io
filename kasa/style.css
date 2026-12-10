@@ -430,3 +430,13 @@ html.nk-winter header .wg{top:var(--top)}
 .cpick{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px}
 .cpick select{min-width:0;text-overflow:ellipsis}
 .cpick select:disabled{opacity:.5}
+/* «Гроші»: розклад каси й товару */
+.mdet{padding:6px 16px}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mrow span{color:var(--muted)}
+.mrow b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow.acc b{color:var(--accent)}
+.mrow.tot span{color:var(--text);font-weight:600}
+.mrow.tot b{font-weight:700}
+.mdet .mrow:last-child{border-bottom:0}
+.mhint{font-size:11.5px;color:var(--muted);margin:-4px 0 2px;padding-bottom:8px;border-bottom:1px solid var(--line)}

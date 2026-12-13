@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.21";
+const APP_VERSION = "телефон 3.22";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -564,14 +564,8 @@ function renderPosBody(v) {
       ${inCart ? `<span class="qty">${inCart}</span>` : ""}</button>`;
   }).join("")}</div>`;
   $$(".tile", box).forEach(b => {
-    let timer = null, long = false;
-    b.addEventListener("pointerdown", () => { long = false; timer = setTimeout(() => { long = true; if (navigator.vibrate) navigator.vibrate(15); qtyPicker(b.dataset.n); }, 480); });
-    ["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(ev => b.addEventListener(ev, e => {
-      if (ev === "pointermove" && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return;
-      clearTimeout(timer);
-    }));
     b.addEventListener("contextmenu", e => e.preventDefault());
-    b.onclick = () => { if (long) return; flyToCart(b); addToCart(b.dataset.n); };
+    b.onclick = () => { flyToCart(b); addToCart(b.dataset.n); };
   });
 }
 function addToCart(name, n = 1) {

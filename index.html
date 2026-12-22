@@ -314,6 +314,20 @@ html.nk-winter header>.wg{position:absolute;z-index:3;top:calc(8px + env(safe-ar
 .pop textarea:focus{border-color:var(--accent)}
 .sendw{width:100%;margin-top:12px;border:0;border-radius:14px;padding:14px;background:var(--accent);color:var(--onaccent);font:700 15px Inter,sans-serif;cursor:pointer}
 .sendw:disabled{opacity:.6}
+/* ---------- меню 3.20: оголошення, «дешевше», сортування ---------- */
+.ann{position:relative;z-index:2;display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.ann svg{width:18px;height:18px;flex:none;color:var(--accent);margin-top:1px}
+.ann p{margin:0;font-size:14.5px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
+.ann small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.bdg.down{background:#5d8a5e;color:#fff}
+.pw{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.pw s{font-size:12px;color:var(--muted);padding-left:2px}
+.sorts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 0;padding:2px 0}
+.sorts::-webkit-scrollbar{display:none}
+.sorts button{flex:none;border:0;border-radius:999px;padding:6px 12px;font:500 12.5px Inter,sans-serif;cursor:pointer;
+  background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--muted)}
+.sorts button.on{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -331,6 +345,7 @@ html.nk-winter header>.wg{position:absolute;z-index:3;top:calc(8px + env(safe-ar
     </div>
   </header>
 
+  <div class="ann" id="ann" hidden></div>
   <div class="openst" id="openst" hidden></div>
   <div class="duty" id="duty" hidden></div>
   <div class="combo" id="combo" hidden></div>
@@ -342,6 +357,7 @@ html.nk-winter header>.wg{position:absolute;z-index:3;top:calc(8px + env(safe-ar
         <button class="clear" id="clear" aria-label="Очистити">×</button></label>
       <div class="chips" id="chips"></div>
     </div>
+    <div class="sorts" id="sorts"></div>
     <div id="list"></div>
   </main>
   <div class="wish" id="wishBox"><div><b>Не знайшли, що шукали?</b><span>Напишіть - привеземо</span></div>
@@ -573,7 +589,7 @@ function nkGarland(host, on) {
 const SUPABASE_URL = "https://hfolprejqbqwmfyhaete.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const REFRESH_MS = 30000;
-const MENU_VERSION = "3.19";
+const MENU_VERSION = "3.20";
 const DAYS = ["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
 
 /* ---------- кольори (ті самі три теми, що в касі) ---------- */
@@ -708,6 +724,31 @@ function renderOpen(){
   el.className="openst "+(o.open?"on":"off");
   el.innerHTML=`<i></i><b>${o.open?"Зараз відчинено":"Зараз зачинено"}</b><span>з ${hm(new Date(o.at))}</span>`;
 }
+/* ---------- оголошення від НК ---------- */
+const ANN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6M19 6.5a7 7 0 0 1 0 11"/></svg>`;
+function renderAnn(){
+  const el=$("#ann"), a=menu && menu.announce;
+  if(!a || !a.text){ el.hidden=true; el.innerHTML=""; return; }
+  const t=a.at? new Date(a.at) : null;
+  const when = t ? (new Date().toDateString()===t.toDateString() ? "сьогодні о "+hm(t) : t.toLocaleDateString("uk-UA",{day:"numeric",month:"long"})) : "";
+  el.hidden=false;
+  el.innerHTML=`${ANN_ICON}<div><p>${esc(a.text)}</p>${when?`<small>${when}</small>`:""}</div>`;
+}
+/* ---------- сортування і фільтр за ціною ---------- */
+const CHEAP = 30;
+function renderSorts(){
+  const opts=[["","Як у НК"],["asc","Дешевші спершу"],["desc","Дорожчі спершу"]];
+  $("#sorts").innerHTML = opts.map(([k,l])=>`<button data-s="${k}" class="${sortMode===k?"on":""}">${l}</button>`).join("")
+    + `<button data-cheap class="${cheapOnly?"on":""}">До ${CHEAP} ₴</button>`;
+  $("#sorts").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ sortMode=b.dataset.s; renderSorts(); if(menu) render(); });
+  $("#sorts").querySelector("[data-cheap]").onclick=()=>{ cheapOnly=!cheapOnly; renderSorts(); if(menu) render(); };
+}
+function arrange(items){
+  let out = cheapOnly ? items.filter(it=>Number(it.price)<=CHEAP) : items.slice();
+  if(sortMode==="asc") out.sort((a,b)=>Number(a.price)-Number(b.price));
+  if(sortMode==="desc") out.sort((a,b)=>Number(b.price)-Number(a.price));
+  return out;
+}
 /* ---------- «хочу, щоб привезли» ---------- */
 function openWish(){
   const el=document.createElement("div");
@@ -736,6 +777,7 @@ function openWish(){
 }
 
 /* ---------- стан ---------- */
+let sortMode = "", cheapOnly = false;
 let menu = null, prices = {}, query = "", sections = [], fromCache = false, lastOk = null, firstRender = true;
 const imgs = {};                       // id -> {ver, url}
 
@@ -798,8 +840,8 @@ function groups(){
     map.get(c).push(it);
   }
   const names=[...order.filter(c=>map.has(c)), ...[...map.keys()].filter(c=>!order.includes(c))];
-  const out=names.map(n=>({name:n,items:map.get(n)}));
-  const fv=menu.items.filter(it=>favs.has(it.id) && (!q || norm(it.name).includes(q)));
+  const out=names.map(n=>({name:n,items:arrange(map.get(n))})).filter(g=>g.items.length);
+  const fv=arrange(menu.items.filter(it=>favs.has(it.id) && (!q || norm(it.name).includes(q))));
   if(fv.length) out.unshift({name:"★ Улюблене",items:fv});
   return out;
 }
@@ -810,10 +852,11 @@ function cardHTML(it, delay){
   const inner = it.img
     ? `<img alt="" data-id="${it.id}" ${im&&im.ver===it.img?`src="${im.url}" class="in"`:""}>`
     : `<span class="mono">${esc(it.name.trim().charAt(0).toUpperCase())}</span>`;
-  const badges = (it.new?`<span class="bdg new">Новинка</span>`:"") + (it.low?`<span class="bdg low">Мало</span>`:"");
+  const down = it.was && Number(it.was) > Number(it.price);
+  const badges = (down?`<span class="bdg down">Дешевше</span>`:"") + (it.new?`<span class="bdg new">Новинка</span>`:"") + (it.low?`<span class="bdg low">Мало</span>`:"");
   return `<div class="card" data-id="${it.id}" style="animation-delay:${delay}ms"><div class="pic ${kind}">${inner}
     ${badges?`<div class="bdgs">${badges}</div>`:""}<button class="fav${favs.has(it.id)?" on":""}" aria-label="Улюблене">${STAR}</button></div>
-    <div class="info"><div class="name">${esc(it.name)}</div><div class="bt"><div class="price" data-id="${it.id}">${money(it.price)}</div>${addBtn(it.id)}</div></div></div>`;
+    <div class="info"><div class="name">${esc(it.name)}</div><div class="bt"><div class="pw">${down?`<s>${money(it.was)}</s>`:""}<div class="price" data-id="${it.id}">${money(it.price)}</div></div>${addBtn(it.id)}</div></div></div>`;
 }
 let lastQuery="", revealObs=null;
 function reveal(list){
@@ -840,7 +883,7 @@ function reveal(list){
 function render(changed){
   const gs=groups(), list=$("#list");
   if(!gs.length){
-    list.innerHTML = `<div class="empty">${query? "Нічого не знайшлося за «"+esc(query)+"»" : "Зараз у меню порожньо"}</div>`;
+    list.innerHTML = `<div class="empty">${query? "Нічого не знайшлося за «"+esc(query)+"»" : cheapOnly ? `Зараз немає товарів до ${CHEAP} ₴` : "Зараз у меню порожньо"}</div>`;
     $("#chips").innerHTML=""; sections=[]; return;
   }
   let n=0;
@@ -1024,17 +1067,19 @@ async function refresh(){
     if(menu) for(const it of m.items) if(prices[it.id]!==undefined && prices[it.id]!==Number(it.price)) changed.push(it.id);
     const same = menu && JSON.stringify(menu.items)===JSON.stringify(m.items) && JSON.stringify(menu.duty)===JSON.stringify(m.duty) && menu.note===m.note
                  && JSON.stringify(menu.combo||null)===JSON.stringify(m.combo||null);
+    const annSame = menu && JSON.stringify(menu.announce||null)===JSON.stringify(m.announce||null);
     applyTheme(m.theme);
     menu=m; fromCache=false; lastOk=new Date();
     prices={}; m.items.forEach(it=>prices[it.id]=Number(it.price));
     store("nk_menu",{menu:m,at:lastOk.toISOString()});
     if(!same){ renderDuty(); renderCombo(); render(changed); }
+    if(!annSame) renderAnn();
     renderOpen();
   }catch(e){
     console.warn("меню:",e);
     if(!menu){
       const c=load("nk_menu");
-      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderDuty(); renderCombo(); render(); renderOpen(); }
+      if(c){ menu=c.menu; lastOk=new Date(c.at); fromCache=true; applyTheme(menu.theme); renderAnn(); renderDuty(); renderCombo(); render(); renderOpen(); }
       else $("#list").innerHTML=`<div class="empty">Не вдалося завантажити меню. Перевірте інтернет - спробую ще раз за кілька секунд.</div>`;
     } else fromCache=true;
   }
@@ -1054,6 +1099,7 @@ $("#list").innerHTML=`<section><div class="grid">${Array.from({length:6},()=>`<d
 applyTheme(load("nk_theme"));
 $("#bag").onclick = openBag;
 $("#wishBtn").onclick = openWish;
+renderSorts();
 refresh();
 setInterval(()=>{ if(!document.hidden) refresh(); }, REFRESH_MS);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });

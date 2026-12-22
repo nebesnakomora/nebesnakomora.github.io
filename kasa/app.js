@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.22";
+const APP_VERSION = "телефон 3.23";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1113,7 +1113,7 @@ async function postArrivals() {
       if (c !== cat) { if (cat !== null) out.push(""); out.push(`<b>${H(c)}</b>`); cat = c; }
       out.push(`• ${H(it.name)} - ${short(it.price)} ₴` + (it.new ? "  🆕" : ""));
     }
-    out.push("", "Усе, що зараз є в наявності, і ціни - у меню 👇");
+    out.push("", "Подивитися, що є у наявності можна у меню 👇");
     s.close();
     try {
       const r = await rpc("nk_tg_post", { p_text: out.join("\n"), p_button: "📋 Відкрити меню", p_url: MENU_BOT_LINK });
@@ -1132,23 +1132,18 @@ async function postArrivals() {
 function statusText(opened, duty) {
   const today = (new Date().getDay() + 6) % 7, by = {};
   (duty || []).forEach(d => { if (d && Number.isInteger(d.day)) by[d.day] = d; });
+  const d = by[today] || {}, pp = dutyPeople(d).filter(p => p.name || p.phone);
+  const who = pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", ");
   if (opened) {
-    const d = by[today] || {}, pp = dutyPeople(d).filter(p => p.name || p.phone);
     const out = ["🔓 Небесна Комора відчинена!", ""];
-    if (pp.length) out.push((pp.length > 1 ? "Сьогодні чергують: " : "Сьогодні чергує: ") + pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", "));
+    if (pp.length) out.push((pp.length > 1 ? "Сьогодні чергують: " : "Сьогодні чергує: ") + who);
     if (d.time) out.push("🕖 " + d.time);
     if (out.length > 2) out.push("");
-    out.push("Заходьте! Що є в наявності і ціни - у меню 👇");
+    out.push("Подивитися, що є у наявності можна у меню 👇");
     return out.join("\n");
   }
-  const out = ["🔒 Небесна Комора на сьогодні зачинилась.", ""];
-  for (let k = 1; k < 8; k++) {
-    const d = by[(today + k) % 7];
-    if (d) { out.push(`Наступного разу: ${k === 1 ? "завтра" : DAYS[(today + k) % 7].toLowerCase()}${d.time ? ", " + d.time : ""}.`); break; }
-  }
-  const pp = dutyPeople(by[today] || {}).filter(p => p.name || p.phone);
-  if (pp.length) out.push(`Якщо хочете, щоб відчинили раніше, зверніться до ${pp.length > 1 ? "чергових братів" : "чергового брата"}: ` + pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", "));
-  out.push("Дякуємо, що заходили! 🙏");
+  const out = ["🔒 Небесна Комора зачинена!"];
+  if (pp.length) out.push("", `Якщо хочете, щоб Вам відчинили, зверніться до ${pp.length > 1 ? "чергових" : "чергового"}: ` + who);
   return out.join("\n");
 }
 async function postStatus(opened) {

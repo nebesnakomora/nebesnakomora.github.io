@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.24";
+const APP_VERSION = "телефон 3.25";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1542,6 +1542,7 @@ function settingsSheet() {
     <button data-a="open">${ICON.send}НК відчинилась → у канал</button>
     <button data-a="close">${ICON.send}НК зачинилась → у канал</button>
     <button data-a="combo">${ICON.tag}Комбо дня</button>
+    <button data-a="ann">${ICON.send}Оголошення в меню</button>
     <button data-a="menu">${ICON.send}Відкрити меню для семінаристів</button>
     <button data-a="sync">${ICON.sync}Оновити дані зараз</button>
     <button data-a="out" style="color:var(--danger)">${ICON.out}Вийти</button></div>
@@ -1561,6 +1562,7 @@ function settingsSheet() {
     if (a === "duty") { s.close(); dutySheet(); }
     if (a === "open" || a === "close") { s.close(); postStatus(a === "open"); }
     if (a === "combo") { s.close(); comboSheet(); }
+    if (a === "ann") { s.close(); announceSheet(); }
     if (a === "menu") window.open(MENU_BOT_LINK, "_blank");
     if (a === "sync") { s.close(); D.version = -1; await syncOnce(true); toast(online ? "Оновлено" : "Немає інтернету", online ? "" : "wrn"); }
     if (a === "out") {
@@ -1568,6 +1570,25 @@ function settingsSheet() {
       s.close(); logout(); showLogin();
     }
   });
+}
+
+/* оголошення вгорі меню для покупців */
+async function announceSheet() {
+  if (!online) return toast("Для цього потрібен інтернет", "wrn");
+  let cur = "";
+  try { const r = await select("settings", "select=value&key=eq.menu_announce"); if (r && r[0] && r[0].value) cur = (JSON.parse(r[0].value) || {}).text || ""; } catch (e) { }
+  const s = sheet(`<h2>Оголошення в меню</h2><p class="muted" style="margin-top:0;font-size:13px">Покупці побачать його вгорі меню. Висить, доки не приберете.</p>
+    <textarea data-t rows="3" maxlength="300" placeholder="Напр.: Завтра НК зачинена. Привезли нову каву!">${esc(cur)}</textarea>
+    <button class="btn pri full" style="margin-top:14px" data-go>Зберегти</button>
+    ${cur ? `<button class="btn dan full" style="margin-top:8px" data-rm>Прибрати оголошення</button>` : ""}`);
+  const go = async text => {
+    s.close();
+    if (!await askWorker("Оголошення в меню - підтвердіть паролем працівника.")) return;
+    try { await rpc("nk_set_announce", { p_text: text }); toast(text ? "Оголошення в меню оновлено" : "Оголошення прибрано"); }
+    catch (e) { toast(/nk_set_announce|function/i.test(e.text || "") ? "Спершу запустіть 15_ogoloshennia.sql у Supabase" : (e.text || "Немає інтернету"), "wrn"); }
+  };
+  $("[data-go]", s.el).onclick = () => go($("textarea[data-t]", s.el).value.trim());
+  const rm = $("[data-rm]", s.el); if (rm) rm.onclick = () => go("");
 }
 
 const DAYS = ["Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота", "Неділя"];

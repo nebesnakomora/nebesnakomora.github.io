@@ -7,7 +7,7 @@ const SUPABASE_KEY = "sb_publishable_YecO1wjNpYdKZ4FQUIv2rg_ZIt8zVH9";
 const WORKER_EMAIL = "kasa@nebesnakomora.app";
 const ADMIN_EMAIL = "admin@nebesnakomora.app";
 const MENU_BOT_LINK = "https://t.me/nebesnakomora_bot?startapp";
-const APP_VERSION = "телефон 3.23";
+const APP_VERSION = "телефон 3.24";
 const POLL_MS = 3000;
 
 /* ============================================================ дрібниці */
@@ -1130,20 +1130,22 @@ async function postArrivals() {
 
 /* ---------- пост «НК відчинилась / зачинилась» ---------- */
 function statusText(opened, duty) {
+  // кожен черговий - окремим рядком, щоб номер не ламався посередині
   const today = (new Date().getDay() + 6) % 7, by = {};
   (duty || []).forEach(d => { if (d && Number.isInteger(d.day)) by[d.day] = d; });
   const d = by[today] || {}, pp = dutyPeople(d).filter(p => p.name || p.phone);
-  const who = pp.map(p => (p.name + (p.phone ? ` (${p.phone})` : "")).trim()).join(", ");
+  const rows = pp.map(p => [String(p.name || "").trim(), String(p.phone || "").trim()].filter(Boolean).join(" - "));
+  const many = pp.length > 1;
   if (opened) {
     const out = ["🔓 Небесна Комора відчинена!", ""];
-    if (pp.length) out.push((pp.length > 1 ? "Сьогодні чергують: " : "Сьогодні чергує: ") + who);
     if (d.time) out.push("🕖 " + d.time);
+    if (rows.length) out.push(many ? "Сьогодні чергують:" : "Сьогодні чергує:", ...rows);
     if (out.length > 2) out.push("");
-    out.push("Подивитися, що є у наявності можна у меню 👇");
+    out.push("Що є в наявності - дивіться в меню 👇");
     return out.join("\n");
   }
   const out = ["🔒 Небесна Комора зачинена!"];
-  if (pp.length) out.push("", `Якщо хочете, щоб Вам відчинили, зверніться до ${pp.length > 1 ? "чергових" : "чергового"}: ` + who);
+  if (rows.length) out.push("", "Хочете, щоб відчинили? " + (many ? "Телефонуйте черговим:" : "Телефонуйте черговому:"), ...rows);
   return out.join("\n");
 }
 async function postStatus(opened) {
